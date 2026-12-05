@@ -1,5 +1,6 @@
 package com.caleb.prism
 
+import android.annotation.SuppressLint
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
@@ -399,6 +400,8 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
+    // androidx marks this override on ComponentActivity as library-restricted. It is the plain platform key hook.
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
             if (textFieldFocused || currentFocus?.onCheckIsTextEditor() == true) {
