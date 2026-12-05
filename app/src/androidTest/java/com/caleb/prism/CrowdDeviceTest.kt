@@ -55,7 +55,7 @@ class CrowdDeviceTest {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(invitation), context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         activity = instrumentation.startActivitySync(intent) as MainActivity
-        click("Join show")
+        click("JOIN SHOW")
         assertTrue("Signed clock and state should become ready",
             waitForText("Ready · Following the VJ", 20000))
         assertFalse("Participants do not capture microphone audio", AudioEngine.status.value.running)
@@ -92,10 +92,10 @@ class CrowdDeviceTest {
         blank.recycle()
         device.click(device.displayWidth / 2, device.displayHeight / 2)
         click("Crowd")
-        click("Leave show")
-        assertTrue(device.wait(Until.hasObject(By.text("Join show")), 5000))
+        click("LEAVE SHOW")
+        assertTrue(device.wait(Until.hasObject(By.text("JOIN SHOW")), 5000))
         click("Done")
-        assertTrue(device.wait(Until.hasObject(By.text("AMBIENT")), 5000))
+        assertTrue(device.wait(Until.hasObject(By.text("Ambient")), 5000))
     }
     @Test fun invitationsRejectRemoteTargetsAndMalformedKeys() {
         for (input in listOf("https://example.com", "prism://crowd?host=8.8.8.8",

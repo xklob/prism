@@ -70,7 +70,7 @@ import io.klob.design.KlobTheme
                 TextButton(onClick = { library.queue(look) }, shape = KlobShape, modifier = Modifier.semantics { contentDescription = "Queue ${look.name} on next phrase" }) { Text("Cue", fontSize = 11.sp) }
                 Box {
                     IconButton(onClick = { menu = true }, modifier = Modifier.semantics { contentDescription = "Options for ${look.name}" }) { Text("⋮", fontSize = 23.sp, color = colors.text) }
-                    DropdownMenu(menu, { menu = false }, shape = KlobShape, containerColor = colors.surface) {
+                    DropdownMenu(menu, { menu = false }, shape = KlobShape, containerColor = floatingSurface()) {
                         DropdownMenuItem({ Text("Rename") }, { menu = false; rename = look; name = look.name; dialog = true })
                         DropdownMenuItem({ Text("Delete") }, { menu = false; deleting = look })
                     }
@@ -81,7 +81,7 @@ import io.klob.design.KlobTheme
     if (dialog) AlertDialog(
         onDismissRequest = { dialog = false },
         shape = KlobShape,
-        containerColor = colors.surface,
+        containerColor = floatingSurface(),
         titleContentColor = colors.text,
         textContentColor = colors.text,
         title = { Text(if (rename == null) "Save Look" else "Rename Look") },
@@ -101,7 +101,7 @@ import io.klob.design.KlobTheme
         AlertDialog(
             onDismissRequest = { deleting = null },
             shape = KlobShape,
-            containerColor = colors.surface,
+            containerColor = floatingSurface(),
             titleContentColor = colors.text,
             textContentColor = colors.text,
             title = { Text("Delete ${look.name}?") },

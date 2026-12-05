@@ -60,7 +60,7 @@ class LookDeviceTest {
             audioEnabled = false, beatsPerBar = 3, syncOffsetMs = 80f, targetFps = 30))
         store.savePreset("Ocean", VisualSettings.defaults(Scene.KALEIDO))
         store.savePreset("Neon", VisualSettings.defaults(Scene.KALEIDOSCOPE).copy(effects = PostEffects(enabled = true, bloom = .5f)))
-        launch(); tap("Tune"); tap("Looks"); tap("SAVE NEW")
+        launch(); tap("Tune"); tap("Looks"); tap("Save new")
         val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 3000)
         assertNotNull(field); field.text = "Custom"
         tap("SAVE"); assertEquals(3, store.presets().size)
@@ -73,7 +73,7 @@ class LookDeviceTest {
         assertFalse(AudioEngine.status.value.running)
         tap("Queue Ocean on next phrase", true)
         assertTrue(device.wait(Until.hasObject(By.textContains("Connect audio")), 3000))
-        tap("CANCEL")
+        tap("Cancel")
         tap("Options for Custom", true); tap("Rename")
         device.wait(Until.findObject(By.clazz("android.widget.EditText")), 3000).text = "My tunnel"
         tap("SAVE"); assertTrue(store.presets().any { it.name == "My tunnel" })
@@ -99,9 +99,9 @@ class LookDeviceTest {
         }
         tap("Tune"); tap("App settings"); tap("Diagnostics")
         assertTrue(device.wait(Until.hasObject(By.desc("Beat predictions and tracked grid")), 3000))
-        tap("FREEZE")
+        tap("Freeze")
         device.takeScreenshot(File(evidence, "timing-diagnostics-${device.displayWidth}.png"))
-        tap("EXPORT CSV")
+        tap("Export CSV")
         val filename = "prism-timing-fixture-${SystemClock.elapsedRealtime()}.csv"
         val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 5000)
         assertNotNull("Android file picker", field); field.text = filename
@@ -116,7 +116,7 @@ class LookDeviceTest {
         assertTrue(result.startsWith("seconds,bpm,beat_position,")); assertEquals(802, result.trimEnd().lines().size)
         assertTrue(result.lines()[1].startsWith("0.00000,120.00000"))
         instrumentation.uiAutomation.executeShellCommand("rm /sdcard/Download/$filename").close()
-        tap("CLEAR")
+        tap("Clear")
         assertTrue(AudioEngine.diagnostics.snapshot().isEmpty())
         assertFalse(AudioEngine.status.value.running)
     }
@@ -126,13 +126,13 @@ class LookDeviceTest {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         try {
             assertTrue(device.wait(Until.hasObject(By.pkg("com.caleb.prism").depth(0)), 8000))
-            tap("Tune"); tap("Looks"); tap("SAVE NEW")
+            tap("Tune"); tap("Looks"); tap("Save new")
             device.wait(Until.findObject(By.clazz("android.widget.EditText")), 3000).text = "Release smoke"
             tap("SAVE"); tap("Favorite Release smoke", true); tap("Apply Release smoke", true)
             SystemClock.sleep(1800)
             tap("Queue Release smoke on next phrase", true)
             assertTrue(device.wait(Until.hasObject(By.textContains("Connect audio")), 3000))
-            tap("CANCEL"); tap("Options for Release smoke", true); tap("Delete"); tap("DELETE")
+            tap("Cancel"); tap("Options for Release smoke", true); tap("Delete"); tap("DELETE")
             tap("App settings"); tap("Diagnostics")
             assertTrue(device.wait(Until.hasObject(By.textContains("Connect audio to collect")), 3000))
         } finally { instrumentation.uiAutomation.executeShellCommand("am force-stop com.caleb.prism").close() }

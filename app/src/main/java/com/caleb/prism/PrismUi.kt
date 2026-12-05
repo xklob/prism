@@ -58,9 +58,10 @@ fun PrismApp(
     onCrowdJoin: (String, Boolean) -> Unit, onCrowdLeave: () -> Unit, onCrowdBrightness: (Float) -> Unit,
     themeMode: KlobThemeMode = KlobThemeMode.System,
     onThemeMode: (KlobThemeMode) -> Unit = {},
+    capturePrompt: CapturePrompt? = null,
+    onCapturePrompt: (Boolean) -> Unit = {},
     rainbowOn: Boolean = false,
     onVersionTap: () -> Unit = {},
-    onExitRainbow: () -> Unit = {},
     onTextFieldFocusChanged: (Boolean) -> Unit = {},
 ) {
     var fullscreen by rememberSaveable { mutableStateOf(false) }
@@ -93,7 +94,6 @@ fun PrismApp(
     BackHandler(fullscreen || tuning || crowdOpen) {
         if (crowdOpen) crowdOpen = false else if (tuning) tuning = false else fullscreen = false
     }
-    BackHandler(enabled = rainbowOn) { onExitRainbow() }
     KlobTheme(mode = themeMode, fontFamily = SpaceGrotesk, rainbow = rainbowOn) {
         val colors = KlobTheme.colors
         CompositionLocalProvider(
@@ -242,7 +242,7 @@ fun PrismApp(
                                     var more by remember { mutableStateOf(false) }
                                     Box {
                                         IconButton(onClick = { more = true }, modifier = Modifier.semantics { contentDescription = "More app controls" }) { Text("⋮", color = colors.text, fontSize = 22.sp) }
-                                        DropdownMenu(more, { more = false }, shape = KlobShape, containerColor = colors.surface) {
+                                        DropdownMenu(more, { more = false }, shape = KlobShape, containerColor = floatingSurface()) {
                                             DropdownMenuItem({ Text("App settings") }, { more = false; appSettings = true; tuningTab = "Audio"; tuning = true })
                                             DropdownMenuItem({ Text("Join crowd show") }, { more = false; crowdOpen = true })
                                         }
@@ -317,7 +317,7 @@ fun PrismApp(
                     Snackbar(
                         Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(horizontal = 16.dp).padding(top = topControlsHeight + 24.dp),
                         shape = KlobShape,
-                        containerColor = colors.surface,
+                        containerColor = floatingSurface(),
                         contentColor = colors.text,
                         actionContentColor = colors.accent,
                         action = { TextButton(onClick = recording::dismissMessage, shape = KlobShape) { Text("Dismiss") } }
@@ -327,6 +327,23 @@ fun PrismApp(
                     LaunchedEffect(recordingState.message) { delay(6000); recording.dismissMessage() }
                 }
             }
+            capturePrompt?.let { prompt ->
+                AlertDialog(
+                    onDismissRequest = { onCapturePrompt(false) },
+                    shape = KlobShape,
+                    containerColor = floatingSurface(),
+                    titleContentColor = colors.text,
+                    textContentColor = colors.text,
+                    title = { Text(if (prompt.source == AudioSource.SYSTEM) "Connect System Audio" else "Microphone Already In Use") },
+                    text = { Text(prompt.message) },
+                    confirmButton = {
+                        Button(onClick = { onCapturePrompt(true) }, shape = KlobShape, colors = klobPrimaryButtonColors(), border = klobPrimaryButtonBorder()) {
+                            Text("CONTINUE")
+                        }
+                    },
+                    dismissButton = { TextButton(onClick = { onCapturePrompt(false) }, shape = KlobShape) { Text("Cancel") } },
+                )
+            }
         }
     }
 }
@@ -335,7 +352,7 @@ fun PrismApp(
     val colors = KlobTheme.colors
     Text("$fps FPS", modifier = Modifier.prismPanel(0.94f).padding(horizontal = 12.dp, vertical = 6.dp)
         .semantics { contentDescription = "Current frame rate $fps FPS" },
-        color = colors.text, fontSize = 14.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium, maxLines = 1)
+        color = colors.text, fontSize = 14.sp, style = readoutStyle(), fontWeight = FontWeight.Medium, maxLines = 1)
 }
 
 @Composable private fun SceneCard(scene: Scene, selected: Boolean, compact: Boolean = false, modifier: Modifier = Modifier, click: () -> Unit) {
@@ -410,7 +427,8 @@ fun PrismApp(
 @Composable private fun AudioPanel(source: AudioSource, status: CaptureStatus, connecting: Boolean, onSource: (AudioSource) -> Unit, onConnect: () -> Unit, onDisconnect: () -> Unit, captureLocked: Boolean, tablet: Boolean) {
     val colors = KlobTheme.colors
     val connectRow = remember { BringIntoViewRequester() }
-    LaunchedEffect(tablet) { if (!tablet) { withFrameNanos { }; connectRow.bringIntoView() } }
+    // Choosing System audio adds rows above the connect action, so bring it back into view after each source change.
+    LaunchedEffect(tablet, source) { if (!tablet) { withFrameNanos { }; connectRow.bringIntoView() } }
     var energy by remember { mutableFloatStateOf(0f) }
     var rhythm by remember { mutableStateOf(RhythmState()) }
     var timingNow by remember { mutableDoubleStateOf(0.0) }

@@ -42,9 +42,20 @@ async function bindShowPort(port: number, openBrowser: () => ReturnType<typeof s
   }
 }
 
+const DASHBOARD_ASSETS: Record<string, string> = {
+  'standard.css': 'text/css; charset=utf-8', 'controls.css': 'text/css; charset=utf-8', 'konami.css': 'text/css; charset=utf-8',
+  'theme-init.js': 'text/javascript; charset=utf-8', 'theme.js': 'text/javascript; charset=utf-8', 'konami.js': 'text/javascript; charset=utf-8',
+  'icon.svg': 'image/svg+xml', 'fonts/space-grotesk-latin.woff2': 'font/woff2', 'fonts/OFL.txt': 'text/plain; charset=utf-8',
+};
+
 export async function startController(options: { udpPort?: number; httpPort?: number; host?: string; webUrl?: string; appDirectory?: string } = {}) {
   const dashboard = await readFile(fileURLToPath(new URL('../web/index.html', import.meta.url)));
   const browserScript = await readFile(fileURLToPath(new URL('../web/app.js', import.meta.url)));
+  // The dashboard's design kit files: a fixed list read once, so a request never reaches the file system.
+  const dashboardAssets = new Map<string, { type: string; body: Buffer }>();
+  for (const [name, type] of Object.entries(DASHBOARD_ASSETS)) {
+    dashboardAssets.set('/assets/' + name, { type, body: await readFile(fileURLToPath(new URL('../web/assets/' + name, import.meta.url))) });
+  }
   const udpPort = options.udpPort ?? Number(process.env.PRISM_UDP_PORT ?? 48761);
   const httpPort = options.httpPort ?? Number(process.env.PRISM_HTTP_PORT ?? 48760);
   const customUrl = options.webUrl ?? process.env.PRISM_WEB_URL;
@@ -187,6 +198,8 @@ export async function startController(options: { udpPort?: number; httpPort?: nu
       if (req.method === 'GET' && url.pathname === '/app.js') {
         res.writeHead(200, { ...headers, 'Content-Type': 'text/javascript; charset=utf-8' }); res.end(browserScript); return;
       }
+      const asset = req.method === 'GET' ? dashboardAssets.get(url.pathname) : undefined;
+      if (asset) { res.writeHead(200, { ...headers, 'Content-Type': asset.type }); res.end(asset.body); return; }
       if (!equal(req.headers.authorization, 'Bearer ' + adminToken)) { json(403, { error: 'Open the controller using the launch link.' }); return; }
       if (req.method === 'GET' && url.pathname === '/api/status') {
         const time = now();

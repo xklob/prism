@@ -45,14 +45,16 @@ internal fun trackTime(seconds: Double): String = "%d:%02d".format(java.util.Loc
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Meter", color = colors.text, fontSize = 11.sp, modifier = Modifier.weight(1f)); SettingHelp("Beats per bar")
-            for (meter in listOf(0, 3, 4)) TextButton(onClick = { LocalAudio.configure(meter = meter) }, enabled = !locked && !state.analyzing, shape = KlobShape, contentPadding = PaddingValues(4.dp)) {
-                Text(if (meter == 0) "Auto" else "$meter", color = if (state.meter == meter) colors.accent else colors.muted, fontSize = 10.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (meter in listOf(0, 3, 4)) ChoiceButton(if (meter == 0) "Auto" else "$meter", state.meter == meter, { LocalAudio.configure(meter = meter) },
+                    Modifier.width(48.dp), enabled = !locked && !state.analyzing, fontSize = 11.sp)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Phrase length", color = colors.text, fontSize = 11.sp, modifier = Modifier.weight(1f)); SettingHelp("Phrase length")
-            for (bars in listOf(8, 16, 32)) TextButton(onClick = { LocalAudio.configure(phraseBars = bars) }, enabled = !locked && !state.analyzing, shape = KlobShape, contentPadding = PaddingValues(4.dp)) {
-                Text("$bars", color = if (state.phraseBars == bars) colors.accent else colors.muted, fontSize = 10.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (bars in listOf(8, 16, 32)) ChoiceButton("$bars", state.phraseBars == bars, { LocalAudio.configure(phraseBars = bars) },
+                    Modifier.width(48.dp), enabled = !locked && !state.analyzing, fontSize = 11.sp)
             }
         }
         Text("Markers are estimates. Analyze again applies meter and phrase changes.", color = colors.muted, fontSize = 10.sp)

@@ -84,7 +84,7 @@ class LocalAudioDeviceTest {
         exports.add(uri)
         context.contentResolver.openOutputStream(uri)!!.use { output -> file.inputStream().use { it.copyTo(output) } }
         context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
-        refresh(); requireNotNull(device.wait(Until.findObject(By.text("CHOOSE FILE")), 5000)).click()
+        refresh(); requireNotNull(device.wait(Until.findObject(By.text("Choose file")), 5000)).click()
         var item = device.wait(Until.findObject(By.text("prism-synthetic-128.wav")), 6000)
         if (item == null) {
             device.findObject(By.desc("Show roots"))?.click(); SystemClock.sleep(300)
@@ -216,7 +216,7 @@ class LocalAudioDeviceTest {
         device.executeShellCommand("am start -W -n com.caleb.prism/com.caleb.prism.MainActivity")
         fun text(label: String) { refresh(); requireNotNull(device.wait(Until.findObject(By.text(label)), 6000)) { label }.click(); SystemClock.sleep(250) }
         try {
-            text("App settings"); text("Audio"); text("Local file"); text("CHOOSE FILE")
+            text("App settings"); text("Audio"); text("Local file"); text("Choose file")
             var item = device.wait(Until.findObject(By.text("prism-signed-local-fixture.wav")), 5000)
             if (item == null) {
                 device.findObject(By.desc("Show roots"))?.click(); SystemClock.sleep(250)

@@ -4,7 +4,7 @@
 
 An audio-reactive visualizer for Android and the web. Four patterns share geometry, color controls, and beat-driven effects. A portable Windows controller can synchronize a crowd show.
 
-[Open prism in your browser](https://prism.klob.io/) or [download prism 1.16.2](https://github.com/xklob/prism/releases/tag/v1.16.2) for Android, Windows, or self-hosting.
+[Open prism in your browser](https://prism.klob.io/) or [download prism 1.17.0](https://github.com/xklob/prism/releases/tag/v1.17.0) for Android, Windows, or self-hosting.
 
 ## Web app
 
@@ -14,7 +14,7 @@ To self-host, extract the web ZIP and run `node serve.mjs --open` in the extract
 
 ![prism web with the Wormhole pattern and its color controls](docs/screenshots/web-desktop.webp)
 
-This is an actual desktop Chromium capture of the standalone app in ambient mode. The [web feature guide](web/README.md) covers local playback, live audio, recording, saved looks, timing diagnostics, and browser capture support.
+This is a headless Chromium capture of the standalone app at 1280 × 800 in ambient mode. The [web feature guide](web/README.md) covers local playback, live audio, recording, saved looks, timing diagnostics, and browser capture support.
 
 ## Screenshots
 
@@ -33,7 +33,7 @@ Phone portrait keeps the selected pattern in view. Tap ⓘ for setting help.
 
 ![Kaleido filling the tablet screen in Immerse](docs/screenshots/tablet-immerse.png)
 
-The tablet images show prism 1.16.1 on an Android 16 Pixel Tablet emulator. The phone images above are from 1.14.0. Frame rates shown are emulator measurements.
+These images show prism 1.17.0 on an Android 16 emulator. The tablet views use a 1280 × 800 dp landscape display. Frame rates shown are emulator measurements.
 
 Global bloom and blur controls, shared across all four patterns:
 
@@ -42,7 +42,7 @@ Global bloom and blur controls, shared across all four patterns:
   <img src="docs/screenshots/phone-global-effects.png" width="240" alt="Global effects controls in the phone panel">
 </p>
 
-These two views are unedited 1.12 Android 16 emulator captures with bloom and blur enabled and no audio connected.
+These two views are 1.17.0 Android 16 emulator captures with global effects enabled and no audio connected.
 
 ## Crowd mode
 
@@ -64,7 +64,7 @@ The four patterns work independently of audio. **React to audio** is remembered 
 ## Use
 
 1. [Download the APK from GitHub Releases](https://github.com/xklob/prism/releases/latest) and install it on an Android device.
-2. Select a pattern. Tablets show all four choices together. On phones, swipe the cards or use the available pattern arrows. The title, audio switch, and actions share a dark translucent panel. Short phone landscape windows use compact cards and a **⋮** menu for **App settings** and **Join crowd show**.
+2. Select a pattern. Tablets show all four choices together. On phones, swipe the cards or use the available pattern arrows. The title, audio switch, and actions share one translucent panel. **App settings → Display → Appearance** switches between System, Light, and Dark. Short phone landscape windows use compact cards and a **⋮** menu for **App settings** and **Join crowd show**.
 3. To follow music, enable **React to audio**, choose **Microphone** or **System audio**, then **Connect audio**. Choose **Local file** to analyze and play a track on the device. Leave the switch off for ambient animation.
 4. Open **Tune** for controls in a semi-transparent panel over the full-size visual. Landscape and tablet windows use a wider right-side panel; smaller windows use a bottom panel. The heading, tabs, and actions stay together while the settings scroll. The uncovered visual stays unchanged. While dragging a slider, other controls fade away. On tablets, **Minimize** collapses settings into an edge handle; the timing sidebar collapses independently. Expand to restore the selected page and scroll position. On phones, **Hide** removes the controls until **Show controls** is tapped. **Done** returns to the scene browser. **App settings** contains shared input, song, and display preferences.
 5. Tap **Immerse** for edge-to-edge visuals. Tap the visual or press Back to restore all controls. Drag to shift the pattern while staying immersed.
@@ -100,13 +100,13 @@ This targets the system-only capture restriction reported for Spotify. Players t
 
 ## Local audio files
 
-Choose **Local file** under **React to audio** or **App settings → Audio**, then **CHOOSE FILE**. Android's file picker grants access to that track. prism decodes the complete file and analyzes tempo, beat phase, meter, bar alignment, and phrase hypotheses on the device. Playback stays unavailable until analysis finishes. Press **Play** in the top-left player when ready.
+Choose **Local file** under **React to audio** or **App settings → Audio**, then **Choose file**. Android's file picker grants access to that track. prism decodes the complete file and analyzes tempo, beat phase, meter, bar alignment, and phrase hypotheses on the device. Playback stays unavailable until analysis finishes. Press **Play** in the top-left player when ready.
 
 The timing map uses later confident observations to fill acquisition gaps and bridge quieter sections. A track summary shows its dominant estimated tempo; playback can follow local tempo changes. Beat, bar, and phrase confidence stays visible in the tablet monitor. Uncertain audio can have no confident grid, and phrase boundaries remain unresolved when the music provides insufficient evidence. File start is not assumed to be a phrase boundary.
 
-The top-left player provides restart, play/pause, and a ten-second forward seek. **Track waveform** opens a separate bottom panel with amplitude, playhead, and estimated beat/bar/phrase markers. It defaults to on for tablets and off for phones, then remembers your choice. Tap or drag the waveform to seek, or use its accessibility seek action. **HIDE** closes it; enable it again in local-file settings. The waveform reserves space below settings and the tablet monitor and returns when you leave Immerse. It is excluded from recordings.
+The top-left player provides restart, play/pause, and a ten-second forward seek. **Track waveform** opens a separate bottom panel with amplitude, playhead, and estimated beat/bar/phrase markers. It defaults to on for tablets and off for phones, then remembers your choice. Tap or drag the waveform to seek, or use its accessibility seek action. **Hide** closes it; enable it again in local-file settings. The waveform reserves space below settings and the tablet monitor and returns when you leave Immerse. It is excluded from recordings.
 
-Local-file settings have their own **Auto / 3 / 4** meter and **8 / 16 / 32** bar phrase choices. **ANALYZE AGAIN** applies changed analysis settings or reloads the last selected track. Analysis has progress and cancel controls. Keep prism open while it finishes. Existing manual tap controls apply to live inputs; the local player uses its precomputed map.
+Local-file settings have their own **Auto / 3 / 4** meter and **8 / 16 / 32** bar phrase choices. **Analyze again** applies changed analysis settings or reloads the last selected track. Analysis has progress and cancel controls. Keep prism open while it finishes. Existing manual tap controls apply to live inputs; the local player uses its precomputed map.
 
 Local playback uses Android audio focus, pauses when another app takes focus or headphones disconnect, and provides an ongoing media notification with play/pause and stop. It continues when you switch apps. Removing prism from recents stops it. Pausing visuals or disabling their audio response can leave the track playing. Session recording includes the active file soundtrack; file changes, seeking, and restarting are locked while recording. Leaving the visualizer still finishes the video.
 
@@ -117,7 +117,7 @@ Mono and stereo files supported by Android's decoders are accepted, including te
   <img src="docs/screenshots/phone-local-audio.png" width="240" alt="Local synthetic audio playback and optional waveform on a phone">
 </p>
 
-These are unedited 1.15.0 Android 16 emulator captures playing an original synthetic musical fixture. They demonstrate application behavior, not real-song detection accuracy or physical-device timing/performance.
+These are 1.17.0 Android 16 emulator captures playing a synthetic 128 BPM drum fixture. They demonstrate application behavior, not real-song detection accuracy or physical-device timing/performance.
 
 ## Playback controls
 
@@ -150,25 +150,25 @@ The renderer completes the pattern and effects once, then sends that same image 
   <img src="docs/screenshots/phone-look-library.png" width="240" alt="The saved look library on a phone">
 </p>
 
-These are unedited 1.13 Android 16 emulator captures, with saved example looks and no audio connected.
+These are 1.17.0 Android 16 emulator captures, with saved example looks and no audio connected.
 
 Open **Tune → Looks** to save up to 32 named looks. A look includes the pattern, its visual and reaction controls, and global bloom/blur settings. Star favorites, rename, or delete them. The existing per-pattern Save/Recall shortcut remains available separately. Neither path changes the connected source, capture state, tempo, manual alignment, or display preferences.
 
-**PLAY** applies a saved look with a configurable 0–8 second transition. Both outgoing and incoming patterns keep moving and responding during an eased crossfade. Effects fade with the look. If another look interrupts the transition, it starts from the currently visible composite instead of jumping back to the previous pattern. Zero seconds makes a cut. Transitions are included in session recordings and can temporarily cost more to render. Adaptive quality can reduce their pixel cost. Animation pause keeps the patterns still while allowing a requested transition to finish.
+**Play** applies a saved look with a configurable 0–8 second transition. Both outgoing and incoming patterns keep moving and responding during an eased crossfade. Effects fade with the look. If another look interrupts the transition, it starts from the currently visible composite instead of jumping back to the previous pattern. Zero seconds makes a cut. Transitions are included in session recordings and can temporarily cost more to render. Adaptive quality can reduce their pixel cost. Animation pause keeps the patterns still while allowing a requested transition to finish.
 
-**CUE** queues one look for the next future boundary of the tracked 8, 16, or 32 bar phrase. The input must be running with a stable beat, bar, and phrase estimate. Seeks, clock corrections, source changes, stale input, and lost confidence re-arm the cue; they do not count as phrase crossings. An established held tempo can continue the cue through a drumless section. **APPLY NOW** works without detection; **CANCEL** clears the cue. Cues are not restored after restarting prism and do not drive crowd shows. A detected phrase remains an estimate of musical structure; manual phrase alignment gives you control over the origin.
+**Cue** queues one look for the next future boundary of the tracked 8, 16, or 32 bar phrase. The input must be running with a stable beat, bar, and phrase estimate. Seeks, clock corrections, source changes, stale input, and lost confidence re-arm the cue; they do not count as phrase crossings. An established held tempo can continue the cue through a drumless section. **Apply now** works without detection; **Cancel** clears the cue. Cues are not restored after restarting prism and do not drive crowd shows. A detected phrase remains an estimate of musical structure; manual phrase alignment gives you control over the origin.
 
 ## Beat-grid diagnostics
 
 ![Beat-grid diagnostics on a landscape tablet](docs/screenshots/tablet-timing-diagnostics.png)
 
-This unedited 1.13 emulator capture uses a synthetic timing fixture to demonstrate the frozen graph. It is not a real-song accuracy measurement.
+This 1.17.0 emulator capture uses a synthetic 128 BPM drum fixture to demonstrate the frozen graph. It is not a real-song accuracy measurement.
 
-Open **App settings → Diagnostics** for the last 60 seconds of timing evidence. The graph shows beat and downbeat model predictions alongside vertical lines from the tracked grid, with a separate beat/bar/phrase confidence graph. Choose an 8- or 16-second window, **FREEZE** the view to inspect it, or return to **LIVE VIEW**. Freezing the graph leaves audio analysis, visuals, recording, and cues running. Stopped capture retains the last history; a new capture starts a new history.
+Open **App settings → Diagnostics** for the last 60 seconds of timing evidence. The graph shows beat and downbeat model predictions alongside vertical lines from the tracked grid, with a separate beat/bar/phrase confidence graph. Choose an 8- or 16-second window, **Freeze** the view to inspect it, or return to **Live view**. Freezing the graph leaves audio analysis, visuals, recording, and cues running. Stopped capture retains the last history; a new capture starts a new history.
 
 The readout includes tempo, meter, phrase position, manual/guided/holding states, conflicts, and the latest matched-beat offset against the tracker’s own grid. These are detector diagnostics, not independently measured accuracy or speaker/screen latency. Confidence describes evidence strength rather than a calibrated probability of correctness.
 
-**EXPORT CSV** saves the retained samples to a location you choose through Android’s file picker. The file includes relative timestamps, grid position, model predictions, confidence, matched-beat offsets, and tracker states. It contains no audio, song title, playback-app identity, or absolute clock times. **CLEAR** removes the retained history without stopping capture.
+**Export CSV** saves the retained samples to a location you choose through Android’s file picker. The file includes relative timestamps, grid position, model predictions, confidence, matched-beat offsets, and tracker states. It contains no audio, song title, playback-app identity, or absolute clock times. **Clear** removes the retained history without stopping capture.
 
 ## Kaleidoscope
 
@@ -264,6 +264,8 @@ The debug APK is in `app/build/outputs/apk/debug/` and uses package `com.caleb.p
 ```
 
 ## Verification
+
+Version 1.17.0 moves the Android app and the crowd operator page to klob Standard Design 2.0.0. It passed 106 JVM tests, release build/lint, the web and controller suites, and a signed upgrade from 1.16.2 on an Android 16 emulator. See the [1.17.0 release notes](docs/releases/1.17.0.md) for the device-test results.
 
 Version 1.16.1 adds visual-only Immerse and a compact tablet layout. See the [1.16.1 release notes](docs/releases/1.16.1.md).
 

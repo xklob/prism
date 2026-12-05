@@ -48,7 +48,7 @@ class CaptureLifecycleDeviceTest {
         if (android.os.Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.clearCache()
         device.findObject(By.text("System audio")).click(); SystemClock.sleep(200)
         device.findObject(By.text("Connect audio")).click()
-        val cancel = device.wait(Until.findObject(By.text("CANCEL")), 5000)
+        val cancel = device.wait(Until.findObject(By.text("Cancel")), 5000)
         assertNotNull(cancel)
         assertFalse(AudioEngine.status.value.running)
         cancel.click(); SystemClock.sleep(300)

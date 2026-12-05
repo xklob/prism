@@ -63,7 +63,7 @@ class PlaybackControlsDeviceTest {
                 device.hasObject(By.text("Allow playback info access"))
             }
             tap("Done", false)
-        } else await("Access entry is visible") { device.hasObject(By.text("ENABLE PLAYBACK")) }
+        } else await("Access entry is visible") { device.hasObject(By.text("Enable playback")) }
         device.executeShellCommand("cmd notification allow_listener $listener")
         fixture()
         await("Player is discovered") { NowPlaying.controls.value?.title == "Fixture track 1" }
@@ -110,7 +110,7 @@ class PlaybackControlsDeviceTest {
         tap("Pause playback")
         await("Metadata-free session pauses") { NowPlaying.controls.value?.playing == false }
         device.executeShellCommand("cmd notification disallow_listener $listener")
-        await("Revocation clears transport access") { NowPlaying.controls.value == null && (if (tablet) !device.hasObject(By.desc("System playback controls")) else device.hasObject(By.text("ENABLE PLAYBACK"))) }
+        await("Revocation clears transport access") { NowPlaying.controls.value == null && (if (tablet) !device.hasObject(By.desc("System playback controls")) else device.hasObject(By.text("Enable playback"))) }
         var sent = true
         instrumentation.runOnMainSync { sent = NowPlaying.command(context, PlaybackCommand.TOGGLE) }
         assertFalse("Revoked access cannot send commands", sent)

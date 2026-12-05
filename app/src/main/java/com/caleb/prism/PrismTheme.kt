@@ -12,8 +12,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -24,12 +28,15 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.klob.design.KlobShape
 import io.klob.design.KlobTheme
 import io.klob.design.KlobThemeMode
@@ -159,6 +166,39 @@ internal fun Modifier.prismPanel(alpha: Float = 0.92f): Modifier = composed {
 internal fun prismPanelColor(alpha: Float = 0.92f): Color {
     val colors = KlobTheme.colors
     return if (LocalPrismRainbow.current) colors.surface else colors.surface.copy(alpha = alpha)
+}
+
+/**
+ * The surface for anything that floats over other content: menus, dialogs and help.
+ * The rainbow surface is translucent so the gradient shows through panels; a floating layer needs a solid one,
+ * or the text underneath reads through it.
+ */
+@Composable internal fun floatingSurface(): Color = KlobTheme.colors.surface.compositeOver(Color.White)
+
+/** Heading Case for a title built from a sentence-case label: every word starts with a capital and the rest is kept. */
+internal fun headingCase(label: String) =
+    label.split(' ').joinToString(" ") { word -> word.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() } }
+
+/** Space Grotesk with fixed-width digits, for read-outs whose value changes in place. */
+@Composable
+internal fun readoutStyle() = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+
+/** One choice in a short set. The selected one carries the accent border and fill, so it never relies on color alone. */
+@Composable
+internal fun ChoiceButton(
+    label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier,
+    enabled: Boolean = true, fontSize: TextUnit = 12.sp,
+) {
+    val colors = KlobTheme.colors
+    TextButton(
+        onClick = onClick, enabled = enabled, shape = KlobShape, contentPadding = PaddingValues(4.dp),
+        modifier = modifier
+            .background(if (selected) colors.accentSoft else Color.Transparent, KlobShape)
+            .border(1.dp, if (selected) colors.accentBorder else if (enabled) colors.edge else colors.line, KlobShape),
+    ) {
+        Text(label, fontSize = fontSize, maxLines = 1, softWrap = false,
+            color = if (selected) colors.accent else if (enabled) colors.text else colors.muted)
+    }
 }
 
 @Composable

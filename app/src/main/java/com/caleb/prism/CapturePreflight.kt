@@ -4,6 +4,9 @@ import android.content.Context
 import android.media.AudioManager
 import android.media.MediaRecorder
 
+/** A warning the app shows before it connects [source]. */
+data class CapturePrompt(val source: AudioSource, val message: String)
+
 internal object CapturePreflight {
     fun warning(context: Context, source: AudioSource, ownSession: Int?): String? {
         if (source == AudioSource.SYSTEM) return "Android may stop another app's screen-share or device-audio session when prism connects. prism captures audio only, without screen images."

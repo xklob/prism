@@ -46,10 +46,12 @@ class MainActivity : ComponentActivity() {
     private var pendingCrowdJoin: Pair<String, Boolean>? = null
     private var foreground = false
     private var unlockedOrientation: Int? = null
-    private var capturePrompt: android.app.AlertDialog? = null
+    private var capturePrompt by mutableStateOf<CapturePrompt?>(null)
     private var themeMode by mutableStateOf(KlobThemeMode.System)
     private val easterEgg = KonamiEasterEgg()
     private var rainbowOn by mutableStateOf(false)
+    private var immersive = false
+    private val rainbowBack = RainbowBackExit(this) { switchRainbow(easterEgg.exit()) }
     private var textFieldFocused = false
 
     private fun wantsAudio() = (!crowd.connected || crowd.source) && ((settings.audioEnabled && !settings.paused) || recording.state.value.busy)
@@ -169,9 +171,9 @@ class MainActivity : ComponentActivity() {
                 onCrowdLeave = ::leaveCrowd, onCrowdBrightness = ::crowdBrightness,
                 themeMode = themeMode,
                 onThemeMode = { mode -> themeMode = mode; PrismThemePrefs.save(this, mode) },
+                capturePrompt = capturePrompt, onCapturePrompt = ::answerCapturePrompt,
                 rainbowOn = rainbowOn,
-                onVersionTap = { rainbowOn = easterEgg.onVersionTap(SystemClock.uptimeMillis()) },
-                onExitRainbow = { rainbowOn = easterEgg.exit() },
+                onVersionTap = { switchRainbow(easterEgg.onVersionTap(SystemClock.uptimeMillis())) },
                 onTextFieldFocusChanged = { focused -> textFieldFocused = focused; if (focused) easterEgg.resetKeys() }
             )
         }
@@ -257,15 +259,13 @@ class MainActivity : ComponentActivity() {
         val message = CapturePreflight.warning(this, source, AudioEngine.audioSessionId)
         if (message == null) { connectAudio(); return }
         if (capturePrompt != null) return
-        capturePrompt = android.app.AlertDialog.Builder(this)
-            .setTitle(if (source == AudioSource.SYSTEM) "Connect System Audio" else "Microphone Already In Use")
-            .setMessage(message)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("CONTINUE") { _, _ -> if (settings.source == source) connectAudio() }
-            .create().also { dialog ->
-                dialog.setOnDismissListener { capturePrompt = null }
-                dialog.show()
-            }
+        capturePrompt = CapturePrompt(source, message)
+    }
+
+    private fun answerCapturePrompt(proceed: Boolean) {
+        val prompt = capturePrompt ?: return
+        capturePrompt = null
+        if (proceed && settings.source == prompt.source) connectAudio()
     }
 
     private fun connectAudio() {
@@ -364,7 +364,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** The one switch for the hidden effect, so Back always has a way out of it. */
+    private fun switchRainbow(on: Boolean) {
+        rainbowOn = on
+        syncRainbowBack()
+    }
+
+    // Immerse shows only the visual, so the effect is out of sight there and Back should leave Immerse.
+    private fun syncRainbowBack() = rainbowBack.setActive(rainbowOn && !immersive)
+
     private fun updateImmersive(fullscreen: Boolean) {
+        immersive = fullscreen
+        syncRainbowBack()
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (fullscreen) controller.hide(WindowInsetsCompat.Type.systemBars())
@@ -403,6 +414,7 @@ class MainActivity : ComponentActivity() {
     // androidx marks this override on ComponentActivity as library-restricted. It is the plain platform key hook.
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (rainbowBack.onKeyEvent(event)) return true
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
             if (textFieldFocused || currentFocus?.onCheckIsTextEditor() == true) {
                 easterEgg.resetKeys()
@@ -420,7 +432,7 @@ class MainActivity : ComponentActivity() {
                     else -> KonamiKey.OTHER
                 }
                 val result = easterEgg.onKeyDown(key)
-                rainbowOn = result.active
+                switchRainbow(result.active)
                 if (result.consume) return true
             }
         }
@@ -428,7 +440,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        capturePrompt?.dismiss()
+        rainbowBack.setActive(false)
         crowd.close()
         songAssistant.close()
         recording.stop()

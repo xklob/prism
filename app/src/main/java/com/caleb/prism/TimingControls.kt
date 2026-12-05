@@ -36,10 +36,10 @@ import kotlinx.coroutines.delay
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Beats per bar", color = colors.text, fontSize = 12.sp, modifier = Modifier.weight(1f))
             SettingHelp("Beats per bar")
-            for ((meter, label) in listOf(0 to "Auto", 3 to "3", 4 to "4"))
-                TextButton(onClick = { change(s.copy(beatsPerBar = meter)) }, shape = KlobShape, modifier = Modifier.width(48.dp), contentPadding = PaddingValues(4.dp)) {
-                    Text(label, fontSize = 12.sp, color = if (s.beatsPerBar == meter) colors.accent else colors.text)
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for ((meter, label) in listOf(0 to "Auto", 3 to "3", 4 to "4"))
+                    ChoiceButton(label, s.beatsPerBar == meter, { change(s.copy(beatsPerBar = meter)) }, Modifier.width(48.dp))
+            }
         }
         if (phrases) {
             TimingAction("Phrase starts here", AudioEngine::alignPhrase, running && timing.locked, Modifier.fillMaxWidth())

@@ -30,7 +30,7 @@ import kotlin.math.roundToInt
         Row(verticalAlignment=Alignment.CenterVertically) {
             Text(feedback.inputLabel,color=colors.muted,fontSize=10.sp)
             Spacer(Modifier.width(10.dp))
-            Canvas(Modifier.weight(1f).height(12.dp).semantics { contentDescription="Audio level ${(energy*100).roundToInt()} percent" }) {
+            Canvas(Modifier.weight(1f).height(12.dp).semantics { contentDescription=if (running) "Audio level ${(energy*100).roundToInt()} percent" else "Audio level unknown" }) {
                 val y=size.height/2
                 drawLine(colors.line,Offset(0f,y),Offset(size.width,y),3.dp.toPx(),StrokeCap.Butt)
                 if (running && energy > 0f) drawLine(colors.accent,Offset(0f,y),Offset(size.width*energy.coerceIn(0f,1f),y),3.dp.toPx(),StrokeCap.Butt)
@@ -39,7 +39,7 @@ import kotlin.math.roundToInt
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             Text(if (running && timing.bpm > 0f) "%.1f BPM".format(timing.bpm) else "··· BPM",
                 color=if (running && timing.bpm > 0f) colors.text else colors.muted,
-                fontSize=if (details) 20.sp else 16.sp,fontFamily=FontFamily.Monospace,modifier=Modifier.weight(1f))
+                fontSize=if (details) 20.sp else 16.sp,style=readoutStyle(),modifier=Modifier.weight(1f))
             val active=if (feedback.beatReady) timing.beatInBar(now) else 0
             Row(horizontalArrangement=Arrangement.spacedBy(7.dp),modifier=Modifier.semantics {
                 contentDescription=if (feedback.barReady) "Beat $active of ${timing.beatsPerBar}" else "Bar not locked"
@@ -57,8 +57,8 @@ import kotlin.math.roundToInt
         Text(if (running) "${feedback.beatLabel} // ${feedback.barLabel}" else feedback.beatLabel,
             color=if (feedback.barReady) colors.accent else if (running) colors.warning else colors.muted,fontSize=10.sp)
         Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-            ConfidenceMeter("Beat",feedback.beatConfidence,feedback.beatReady,timing.manualTempo && feedback.beatReady,Modifier.weight(1f))
-            ConfidenceMeter("Bar",feedback.barConfidence,feedback.barReady,timing.manualBar && feedback.barReady,Modifier.weight(1f))
+            ConfidenceMeter("Beat",feedback.beatConfidence,feedback.beatReady,timing.manualTempo && feedback.beatReady,Modifier.weight(1f),known=running)
+            ConfidenceMeter("Bar",feedback.barConfidence,feedback.barReady,timing.manualBar && feedback.barReady,Modifier.weight(1f),known=running)
         }
         if (details) Text(feedback.help,color=colors.muted,fontSize=10.sp,lineHeight=14.sp)
         if (running) {
@@ -68,16 +68,17 @@ import kotlin.math.roundToInt
     }
 }
 
-@Composable internal fun ConfidenceMeter(label: String, value: Float, ready: Boolean, manual: Boolean, modifier: Modifier) {
+/** With no input there is nothing to measure, so [known] false shows the value as unknown, never as 0%. */
+@Composable internal fun ConfidenceMeter(label: String, value: Float, ready: Boolean, manual: Boolean, modifier: Modifier, known: Boolean = true) {
     val colors = KlobTheme.colors
-    val description=if (manual) "manual" else "${(value*100).roundToInt()}%"
+    val description=if (!known) "unknown" else if (manual) "manual" else "${(value*100).roundToInt()}%"
     val color=if (ready) colors.accent else colors.warning
     Column(modifier.semantics { contentDescription="$label confidence $description" },verticalArrangement=Arrangement.spacedBy(4.dp)) {
-        Text("$label confidence // $description",fontSize=9.sp,color=if (manual) colors.muted else color)
+        Text("$label confidence // ${if (known) description else "···"}",fontSize=9.sp,color=if (manual || !known) colors.muted else color)
         Canvas(Modifier.fillMaxWidth().height(4.dp)) {
             val y=size.height/2
             drawLine(colors.line,Offset(0f,y),Offset(size.width,y),3.dp.toPx(),StrokeCap.Butt)
-            if (value > 0f) drawLine(color,Offset(0f,y),Offset(size.width*value,y),3.dp.toPx(),StrokeCap.Butt)
+            if (known && value > 0f) drawLine(color,Offset(0f,y),Offset(size.width*value,y),3.dp.toPx(),StrokeCap.Butt)
         }
     }
 }

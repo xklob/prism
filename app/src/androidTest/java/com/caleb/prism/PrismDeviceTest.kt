@@ -94,12 +94,12 @@ class PrismDeviceTest {
         SystemClock.sleep(300)
         // Android 16 can retain the pre-immersive accessibility snapshot after bars return.
         if (android.os.Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.clearCache()
-        assertTrue(device.wait(Until.hasObject(By.text("PAUSED")), 5000))
+        assertTrue(device.wait(Until.hasObject(By.text("Paused")), 5000))
         assertFalse(AudioEngine.status.value.running)
         device.findObject(By.desc("Play")).click()
         SystemClock.sleep(300)
         if (android.os.Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.clearCache()
-        assertTrue(device.wait(Until.hasObject(By.text("AMBIENT")), 5000))
+        assertTrue(device.wait(Until.hasObject(By.text("Ambient")), 5000))
     }
 
     @Test fun b_systemAudioCapturesRealPlaybackAndStops() {
@@ -280,7 +280,7 @@ class PrismDeviceTest {
         device.findObject(By.desc("Pause")).click()
         SystemClock.sleep(600)
         refreshTree()
-        assertTrue(device.hasObject(By.text("PAUSED")))
+        assertTrue(device.hasObject(By.text("Paused")))
         val original = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
         click("Tune")
         SystemClock.sleep(500)

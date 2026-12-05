@@ -1,6 +1,7 @@
 package com.caleb.prism
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.*
@@ -25,15 +26,15 @@ import kotlinx.coroutines.launch
     TooltipBox(positionProvider = TooltipDefaults.rememberRichTooltipPositionProvider(), state = state,
         tooltip = {
             RichTooltip(
-                modifier = Modifier.widthIn(max = 300.dp),
+                modifier = Modifier.widthIn(max = 300.dp).border(1.dp, colors.edge, KlobShape),
                 shape = KlobShape,
                 colors = TooltipDefaults.richTooltipColors(
-                    containerColor = colors.surface,
+                    containerColor = floatingSurface(),
                     contentColor = colors.text,
                     titleContentColor = colors.text,
                     actionContentColor = colors.accent,
                 ),
-                title = { Text(label) },
+                title = { Text(headingCase(label)) },
                 action = { TextButton(onClick = { state.dismiss() }, shape = KlobShape) { Text("Close") } },
             ) {
                 Text(description, modifier = Modifier.semantics { contentDescription = "$label help" }, fontSize = 13.sp)

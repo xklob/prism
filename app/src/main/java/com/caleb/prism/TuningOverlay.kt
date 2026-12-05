@@ -234,24 +234,17 @@ fun TuningOverlay(
                                     SettingHelp("React to audio")
                                     Switch(s.audioEnabled, { change(s.copy(audioEnabled = it)) }, Modifier.semantics { contentDescription = "React to audio" })
                                 }
-                                Row(Modifier.fillMaxWidth().alpha(otherAlpha), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    AudioSource.entries.forEach { source ->
-                                        val selectedSource = source == s.source
-                                        TextButton(
-                                            onClick = { change(s.copy(source = source)) },
-                                            enabled = !captureLocked,
-                                            shape = KlobShape,
-                                            modifier = Modifier.weight(1f)
-                                                .background(if (selectedSource) colors.accentSoft else Color.Transparent, KlobShape)
-                                                .border(1.dp, if (selectedSource) colors.accentBorder else colors.edge, KlobShape),
-                                            contentPadding = PaddingValues(4.dp),
-                                        ) {
-                                            Text(source.label, fontSize = 11.sp, color = if (selectedSource) colors.accent else colors.text)
-                                        }
-                                    }
+                                Row(Modifier.fillMaxWidth().alpha(otherAlpha), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Input source", color = colors.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
                                     SettingHelp("Input source")
                                     if (s.source != AudioSource.LOCAL) TextButton(onClick = if (status.running) disconnect else connect, enabled = s.audioEnabled && !connecting && !captureLocked && s.source != AudioSource.LOCAL, shape = KlobShape, contentPadding = PaddingValues(4.dp)) {
                                         Text(if (connecting) "Wait…" else if (status.running) "Stop" else "Connect", fontSize = 11.sp)
+                                    }
+                                }
+                                Row(Modifier.fillMaxWidth().alpha(otherAlpha), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    AudioSource.entries.forEach { source ->
+                                        ChoiceButton(source.label, source == s.source, { change(s.copy(source = source)) }, Modifier.weight(1f),
+                                            enabled = !captureLocked, fontSize = 11.sp)
                                     }
                                 }
                                 if (s.source == AudioSource.LOCAL) LocalFileSettings(chooseFile, captureLocked)
@@ -290,7 +283,7 @@ fun TuningOverlay(
                         var actions by remember { mutableStateOf(false) }
                         Box {
                             TextButton(onClick = { actions = true }, shape = KlobShape) { Text("Look actions", color = colors.text, fontSize = 11.sp) }
-                            DropdownMenu(actions, { actions = false }, shape = KlobShape, containerColor = colors.surface) {
+                            DropdownMenu(actions, { actions = false }, shape = KlobShape, containerColor = floatingSurface()) {
                                 DropdownMenuItem({ Text("Shuffle") }, { actions = false; change(s.randomLook()) })
                                 DropdownMenuItem({ Text("Save") }, { actions = false; store.saveLook(s); saved = true })
                                 DropdownMenuItem({ Text("Recall") }, { actions = false; change(store.loadLook(s.scene, s.source).copy(paused = s.paused)) }, enabled = saved)
@@ -323,7 +316,7 @@ fun TuningOverlay(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(label, color = colors.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
             SettingHelp(label)
-            Text(formatted, color = colors.accent, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+            Text(formatted, color = colors.accent, fontSize = 11.sp, style = readoutStyle())
         }
         Slider(value, onValueChange = change, onValueChangeFinished = { editing(null) }, valueRange = range, steps = steps,
             interactionSource = interactions, modifier = Modifier.fillMaxWidth().height(48.dp).semantics { contentDescription = label },

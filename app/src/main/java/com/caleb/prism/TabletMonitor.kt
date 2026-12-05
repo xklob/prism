@@ -46,7 +46,7 @@ import kotlin.math.roundToInt
         if (!capture.running) capture.message?.let { Text(it, color = colors.muted, fontSize = 11.sp) }
         val fresh = capture.running && rhythm.signalPresent && now - rhythm.timestamp in -.1.. .5
         ConfidenceMeter("Phrase", if (fresh) phrase.confidence else 0f,
-            fresh && phrase.bar != null, fresh && phrase.manual, Modifier.fillMaxWidth())
+            fresh && phrase.bar != null, fresh && phrase.manual, Modifier.fillMaxWidth(), known = fresh)
         PhraseMonitor(if (fresh) phrase else PhraseState())
     }
 }

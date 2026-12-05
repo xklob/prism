@@ -136,7 +136,8 @@ class ReleaseRhythmSmokeTest {
                 var readable=0
                 for (y in label.top until label.bottom) for (x in label.left until label.right) {
                     val pixel=screen.getPixel(x,y)
-                    if ((pixel shr 16 and 255)>220 && (pixel shr 8 and 255)>220 && (pixel and 255)>220) readable++
+                    // The primary action draws near-black text on the bright green fill.
+                    if ((pixel shr 16 and 255)<70 && (pixel shr 8 and 255)<70 && (pixel and 255)<70) readable++
                 }
                 assertTrue("Release fullscreen label remains visible while recording",readable>80)
             } finally { screen.recycle() }

@@ -1,68 +1,88 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>prism · Crowd</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<script src="./assets/theme-init.js"></script>
+<script defer src="./assets/theme.js"></script>
+<link rel="stylesheet" href="./assets/standard.css">
+<link rel="stylesheet" href="./assets/controls.css">
+<link rel="stylesheet" href="./assets/konami.css">
+<script defer src="./assets/konami.js"></script>
+<title>prism // crowd</title>
 <style>
-:root{color-scheme:dark;font:15px system-ui,sans-serif;background:#090b13;color:#f0f0fa}
-*{box-sizing:border-box}body{max-width:1180px;margin:0 auto;padding:30px 24px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
-h1{font-size:23px;letter-spacing:5px;font-weight:600;margin:0}h2{font-size:17px;margin:0 0 18px}
-p{line-height:1.5;color:#aeb5cd}.tag{font-size:12px;letter-spacing:2px;color:#cbb6ff}
-main{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}.card{border:1px solid #292d43;background:#101320;border-radius:18px;padding:22px}
-.wide{grid-column:1/-1}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.space{justify-content:space-between}
-label{display:flex;flex-direction:column;gap:7px;color:#aeb5cd;font-size:13px;flex:1;min-width:110px}
-button,input,select,textarea{font:inherit;border:1px solid #353b54;background:#171c2c;color:#fff;border-radius:9px;padding:10px 12px}
-input,select{width:100%}input[type=range]{padding:0;accent-color:#cbb6ff}
-button{cursor:pointer}button:hover{border-color:#cbb6ff}.primary{background:#cbb6ff;color:#13101e;border-color:#cbb6ff;font-weight:650}
-.stop{background:#582534;border-color:#b65d74}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #82e8cf;outline-offset:3px}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
-.number{font-size:42px;letter-spacing:-1px;font-variant-numeric:tabular-nums}.muted{color:#aeb5cd}
-#qr{width:230px;max-width:100%;border-radius:8px;background:white;display:block;margin:20px auto}
-textarea{width:100%;font-size:11px;resize:vertical}table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #292d43}th{color:#aeb5cd;font-weight:500}
-.ready{color:#82e8cf}.coasting{color:#f7c976}.unsynced{color:#f39caf}.notice{min-height:24px;color:#f7c976}
-small{color:#aeb5cd;font-size:12px}#summary{margin-bottom:15px}details{margin-top:20px}summary{cursor:pointer;color:#cbb6ff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.hidden{display:none}
-@media(max-width:800px){main{grid-template-columns:1fr}.wide{grid-column:auto}body{padding:20px 14px}.table-wrap{overflow:auto}}
+*{box-sizing:border-box}html{font:16px/1.5 var(--font-sans)}body{margin:0;overflow-wrap:anywhere}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1rem;min-height:64px;padding:.7rem clamp(1rem,2.5vw,2rem);border-bottom:1px solid var(--line)}
+.brand,.toolbar,.row{display:flex;align-items:center}.brand{gap:.65rem}.toolbar,.row{gap:.5rem;flex-wrap:wrap}.space{justify-content:space-between}
+h1{margin:0;font-size:1.3rem;font-weight:600;letter-spacing:-.02em}.slash{color:var(--accent);font-size:1.3rem;font-weight:350}.product{color:var(--muted);font-size:.93rem}
+h2{margin:0;font-size:1.18rem;line-height:1.25;letter-spacing:-.02em}p{margin:.75rem 0 0}small,.muted{color:var(--muted)}small{font-size:.8rem}
+#error{min-height:1.5rem;margin:.6rem clamp(1rem,2.5vw,2rem) 0;max-width:1280px}#error[data-kind=error]{color:var(--error)}
+main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1rem;max-width:calc(1280px + 2*clamp(1rem,2.5vw,2rem));padding:.4rem clamp(1rem,2.5vw,2rem) 2rem}
+.panel{min-width:0;padding:1.1rem;border:1px solid var(--line)}.panel>:first-child{margin-top:0}.wide{grid-column:1/-1}
+.clock-panel,.look-panel{grid-column:1}.join-panel{grid-column:2;grid-row:1/span 2;align-self:start}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin:1rem 0}
+label{display:flex;flex-direction:column;gap:.3rem;min-width:0;color:var(--muted);font-size:.875rem}
+input:not([type=radio]),select,textarea{width:100%;min-height:44px;padding:.45rem .6rem;border:1px solid var(--edge);border-radius:0;background:var(--surface);color:var(--text);font:inherit;font-size:1rem}
+input:disabled,select:disabled{border-color:var(--line);background:var(--hover);color:var(--muted)}
+input[type=range]{padding:0;border:0;accent-color:var(--accent);cursor:pointer}textarea{font-size:.75rem;resize:vertical}
+.danger{border-color:var(--error);color:var(--error)}.danger:hover{border-color:var(--error);background:var(--error-soft)}
+.number{font-size:2.6rem;font-weight:500;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.state{color:var(--muted);font-size:.875rem;font-weight:500}.state[data-state=playing]{color:var(--accent)}.state[data-state=blackout]{color:var(--error)}
+.clock{margin-top:1rem;align-items:baseline}.group{display:grid;justify-items:start;gap:.3rem;margin-top:.9rem;color:var(--muted);font-size:.875rem}.sd-segments span{color:var(--text);font-size:1rem}.sd-segments input:checked+span{color:var(--accent)}
+#qr{display:block;width:230px;max-width:100%;aspect-ratio:1;margin:1rem 0 .5rem;border:1px solid var(--line)}#qr:not([src]){visibility:hidden}
+details{margin-top:.5rem}summary{padding:.65rem 0;color:var(--accent);cursor:pointer}details .sd-button{margin-top:.5rem}
+.slider-head,.slider-range{display:flex;justify-content:space-between;gap:.5rem}.slider-head output{color:var(--text);font-variant-numeric:tabular-nums}.slider-range{font-size:.75rem}
+.table-wrap{margin-top:.75rem;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.875rem}
+th,td{padding:.7rem .5rem;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:normal}th{color:var(--muted);font-weight:500}
+.ready{color:var(--accent)}.coasting{color:var(--warning)}.unsynced{color:var(--error)}.unknown{color:var(--muted)}
+[data-konami-status]{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}.wide,.clock-panel,.look-panel,.join-panel{grid-column:auto;grid-row:auto}}
+@media(max-width:480px){.fields{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
-<header><h1>prism <span class="tag">CROWD</span></h1><button id="blackout" class="stop">Blackout</button></header>
-<p id="error" class="notice" role="status"></p>
+<header class="topbar">
+<div class="brand" data-konami-taps><img src="./assets/icon.svg" width="32" height="32" data-konami-ink alt=""><h1 data-name>prism</h1><span class="slash" aria-hidden="true">//</span><span class="product">crowd</span></div>
+<span data-konami-status role="status"></span>
+<div class="toolbar"><div data-theme-picker></div><button id="blackout" class="sd-button danger">Blackout</button></div>
+</header>
+<p id="error" role="status"></p>
 <main>
-<section class="card"><div class="row space"><h2>Show clock</h2><span id="playing" class="tag">STOPPED</span></div>
-<div class="row space"><div><span id="tempo" class="number">120</span> <span class="muted">BPM</span></div><div id="position" class="muted">Waiting to start</div></div>
-<div class="controls">
+<section class="panel clock-panel"><div class="row space"><h2>Show Clock</h2><span id="playing" class="state" data-state="stopped">Stopped</span></div>
+<div class="row space clock"><div><span id="tempo" class="number">120</span> <span class="muted">BPM</span></div><div id="position" class="muted">Waiting to start</div></div>
+<div class="fields">
 <label>Timing source<select id="source"><option value="manual">Manual / tap tempo</option><option value="audio">prism audio input</option></select></label>
-<label>Tempo<input id="bpm" type="number" min="40" max="240" step=".1" value="120"></label>
+<label>Tempo (BPM)<input id="bpm" type="number" min="40" max="240" step=".1" value="120"></label>
 <label>Beats per bar<select id="meter"><option>4</option><option>3</option></select></label>
 <label>Bars per phrase<select id="phraseBars"><option>8</option><option selected>16</option><option>32</option></select></label>
 </div>
-<div class="row"><button class="primary" id="start">Start show</button><button id="tap">Tap tempo</button><button id="align">Bar / phrase starts here</button></div>
-<p id="music">Manual timing</p><p id="queued"></p>
+<div class="sd-buttons"><button class="sd-button sd-primary" id="start">Start show</button><button class="sd-button" id="tap">Tap tempo</button><button class="sd-button" id="align">Bar / phrase starts here</button></div>
+<p id="music" class="muted">Manual timing</p><p id="queued" class="muted"></p>
 </section>
-<section class="card"><h2>Join the show</h2>
+<section class="panel join-panel"><h2>Join The Show</h2>
+<div class="fields" style="grid-template-columns:minmax(0,1fr)">
 <label>Show network<select id="interface"></select></label>
-<p id="capacity">Connect phones to the laptop hotspot, then scan this code.</p>
-<div class="row"><button id="viewers" class="primary">Audience</button><button id="audioRole">Audio input phone</button></div>
 <label>Open invitation in<select id="platform"><option value="android">Android app</option><option value="web">Web app</option></select></label>
+</div>
+<p id="capacity" class="muted">Connect phones to the laptop hotspot, then scan this code.</p>
+<div class="group"><span id="roleLabel">Invitation for</span><fieldset class="sd-segments" aria-labelledby="roleLabel"><label><input type="radio" name="role" value="viewer" checked><span>Audience</span></label><label><input type="radio" name="role" value="source"><span>Audio input phone</span></label></fieldset></div>
 <img id="qr" alt="prism show invitation QR code"><small id="roleHelp">Scan with your phone camera and open prism.</small>
-<details><summary>Copy invitation instead</summary><textarea id="invite" rows="3" readonly aria-label="Show invitation"></textarea><button id="copy">Copy invitation</button></details>
+<details><summary>Copy invitation instead</summary><textarea id="invite" rows="3" readonly aria-label="Show invitation"></textarea><button class="sd-button" id="copy">Copy invitation</button></details>
 </section>
-<section class="card wide"><h2>Look and accents</h2>
-<div class="grid">
-<label>Display<select id="mode"><option value="flash">Timing test: white flashes</option><option value="scene">prism scene</option></select></label>
+<section class="panel look-panel"><h2>Look &amp; Accents</h2>
+<div class="fields">
+<label>Display<select id="mode"><option value="flash">Timing test // white flashes</option><option value="scene">prism scene</option></select></label>
 <label>Pattern<select id="scene"><option value="1" selected>Kaleido</option><option value="2">Wormhole</option><option value="7">Mandelbrot</option><option value="9">Kaleidoscope</option></select></label>
 <label>Palette<select id="palette"><option value="0">Spectrum</option><option value="1">Ember</option><option value="2">Tidal</option><option value="3">Acid</option></select></label>
 <label>Flash interval<select id="flashEvery"><option value="4">First beat of each bar</option><option value="1">Quarter note</option><option value=".5">Eighth note</option><option value=".25">Sixteenth note</option></select></label>
 <label>Flash duration (ms)<input id="flashMs" type="number" min="16" max="100" value="50"></label>
 <label>Downbeat inversion fade (ms)<input id="invertMs" type="number" min="60" max="400" value="180"></label>
 </div>
-<details><summary>Pattern settings</summary><div id="sliders" class="grid"></div></details>
-<div class="row" style="margin-top:22px"><button class="primary" id="apply">Queue settings</button><small>Changes start together at a scheduled boundary.</small></div>
+<details><summary>Pattern settings</summary><div id="sliders" class="fields"></div></details>
+<div class="row" style="margin-top:.9rem"><button class="sd-button" id="apply">Queue settings</button><small>Changes start together at a scheduled boundary.</small></div>
 </section>
-<section class="card wide"><div class="row space"><h2>Phones</h2><button id="export">Export measurements</button></div>
-<div id="summary" class="muted">No phones connected</div>
+<section class="panel wide"><div class="row space"><h2>Phones</h2><button class="sd-button" id="export">Export measurements</button></div>
+<p id="summary" class="muted">No phones connected</p>
 <div class="table-wrap"><table><thead><tr><th>Device</th><th>Status</th><th>Clock estimate</th><th>FPS</th><th>Missed flash windows</th></tr></thead><tbody id="phones"></tbody></table></div>
 <p><small>Clock uncertainty and missed render windows are software estimates. Measure actual screen flashes with a camera or photodiodes before claiming optical synchronization.</small></p>
 </section>
-</main><script src="/app.js"></script></body></html>
+</main><script src="./app.js"></script></body></html>

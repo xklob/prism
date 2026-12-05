@@ -13,10 +13,20 @@ for (const [id, name, min, max, step, value] of [
   ['hue','Hue',0,1,.01,0],['rotation','Rotation',-1,1,.02,.12],
   ['colorSpeed','Color speed',0,.2,.005,.04],['morph','Morph',0,1.5,.05,.45]
 ]) {
-  const label = document.createElement('label'); label.textContent = name;
+  const label = document.createElement('label'), head = document.createElement('span'), title = document.createElement('span');
+  const output = document.createElement('output'), range = document.createElement('span');
   const input = document.createElement('input'); Object.assign(input,{id,type:'range',min,max,step,value});
-  label.append(input); $('sliders').append(label);
+  title.textContent = name; output.htmlFor = id; head.className = 'slider-head'; head.append(title, output);
+  range.className = 'slider-range'; range.setAttribute('aria-hidden','true');
+  for (const end of [min, max]) { const mark = document.createElement('span'); mark.textContent = end; range.append(mark); }
+  label.append(head, input, range); $('sliders').append(label);
+  input.addEventListener('input', () => showValue(id)); showValue(id);
 }
+function showValue(id) {
+  const output = document.querySelector('output[for="' + id + '"]');
+  if (output) output.textContent = Number($(id).value);
+}
+function say(text, error) { $('error').textContent = text; $('error').dataset.kind = error ? 'error' : 'info'; }
 for (const key of [...numeric, 'mode']) {
   $(key).addEventListener('input', () => dirty.add(key));
   $(key).addEventListener('change', () => dirty.add(key));
@@ -30,8 +40,8 @@ async function api(path, body) {
   return result;
 }
 async function command(body) {
-  try { await api('command',body); $('error').textContent = ''; return true; }
-  catch (error) { $('error').textContent = error.message; return false; }
+  try { await api('command',body); say(''); return true; }
+  catch (error) { say(error.message, true); return false; }
 }
 async function invitation() {
   const request = ++invitationRequest, platform = $('platform').value;
@@ -44,13 +54,10 @@ async function invitation() {
       ? (role === 'source' ? 'For the VJ only. ' : '') + 'Join the show Wi-Fi, scan to open prism in a browser, then select Join show.'
       : role === 'source' ? 'For the VJ only. Join, then connect microphone or system audio in prism.'
         : 'Scan with your phone camera and open prism, or paste the invitation into Crowd in prism.';
-    $('viewers').classList.toggle('primary',role === 'viewer');
-    $('audioRole').classList.toggle('primary',role === 'source');
-  } catch (error) { $('error').textContent = error.message; }
+  } catch (error) { say(error.message, true); }
 }
 $('platform').onchange = invitation;
-$('viewers').onclick = () => { role = 'viewer'; invitation(); };
-$('audioRole').onclick = () => { role = 'source'; invitation(); };
+for (const choice of document.querySelectorAll('input[name=role]')) choice.onchange = () => { role = choice.value; invitation(); };
 for (const action of ['start','blackout','tap','align']) $(action).onclick = async () => {
   if (await command({action}) && action === 'tap') dirty.delete('bpm');
 };
@@ -63,8 +70,8 @@ $('apply').onclick = async () => {
 };
 $('interface').onchange = async () => { await command({action:'interface',host:$('interface').value}); host=''; };
 $('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('invite').value); $('error').textContent='Invitation copied.'; }
-  catch { $('invite').select(); $('error').textContent='Copy the selected invitation.'; }
+  try { await navigator.clipboard.writeText($('invite').value); say('Invitation copied.'); }
+  catch { $('invite').select(); say('Copy the selected invitation.'); }
 };
 $('export').onclick = () => {
   const blob = new Blob([JSON.stringify({kind:'prism software timing diagnostics',samples:historySamples},null,2)],{type:'application/json'});
@@ -78,23 +85,24 @@ async function refresh() {
     if (host !== data.host) {
       host = data.host; $('interface').replaceChildren();
       for (const item of data.interfaces) {
-        const option = document.createElement('option'); option.value=item.address;option.textContent=item.name+' · '+item.address;
+        const option = document.createElement('option'); option.value=item.address;option.textContent=item.name+' // '+item.address;
         option.selected=item.address===host;$('interface').append(option);
       }
       invitation();
     }
     const cue = data.cues.filter(c => c.effective <= data.time).at(-1) || data.cues[0];
     const editingCue = data.cues.at(-1);
-    for(const key of numeric) if(!dirty.has(key)) $(key).value=key==='flashEvery'&&editingCue[key]>=3?'4':editingCue[key];
+    for(const key of numeric) if(!dirty.has(key)) { $(key).value=key==='flashEvery'&&editingCue[key]>=3?'4':editingCue[key]; showValue(key); }
     if(!dirty.has('mode')) $('mode').value=editingCue.mode;
     for(const key of ['bpm','meter','phraseBars']) $(key).disabled=data.music.source==='audio';
     const position = cue.beat+(data.time-cue.anchor)*cue.bpm/60000;
     $('tempo').textContent=cue.bpm.toFixed(1).replace(/\.0$/,'');
-    $('playing').textContent=data.blackout?'BLACKOUT':cue.running?'PLAYING':'QUEUED';
-    $('position').textContent=cue.running&&!data.blackout?'Beat '+(Math.floor(((position%cue.meter)+cue.meter)%cue.meter)+1)+' · Bar '+(Math.floor(position/cue.meter)+1):'Waiting to start';
+    const state=data.blackout?'Blackout':cue.running?'Playing':'Queued';
+    $('playing').textContent=state; $('playing').dataset.state=state.toLowerCase();
+    $('position').textContent=cue.running&&!data.blackout?'Beat '+(Math.floor(((position%cue.meter)+cue.meter)%cue.meter)+1)+' // Bar '+(Math.floor(position/cue.meter)+1):'Waiting to start';
     $('source').value=data.music.source;
     $('music').textContent=data.music.source==='manual'?'Manual beat, bar, and phrase alignment':
-      'Audio '+(data.music.ready?'tracking':'waiting')+' · Beat '+Math.round(data.music.confidence*100)+'% · Bar '+Math.round(data.music.barConfidence*100)+'% · Phrase '+Math.round(data.music.phraseConfidence*100)+'%';
+      'Audio '+(data.music.ready?'tracking':'waiting')+' // Beat '+Math.round(data.music.confidence*100)+'% // Bar '+Math.round(data.music.barConfidence*100)+'% // Phrase '+Math.round(data.music.phraseConfidence*100)+'%';
     $('queued').textContent=data.cues.length>1?'Next cue in '+Math.max(0,(data.cues[1].effective-data.time)/1000).toFixed(1)+' s':'';
     $('capacity').textContent=data.maxClients
       ? 'This hotspot supports '+data.maxClients+' connected devices, including the audio input phone.'
@@ -102,15 +110,18 @@ async function refresh() {
     $('phones').replaceChildren();
     for(const phone of data.clients) {
       const row=document.createElement('tr');
-      const cells=[phone.name+(phone.source?' · input':''),phone.state||'Syncing',
+      // A reading the phone has not sent yet is unknown, so it is never shown as zero.
+      const cells=[phone.name+(phone.source?' // input':''),phone.state||'Syncing',
         typeof phone.clockMs==='number'?'±'+phone.clockMs.toFixed(1)+' ms':'Waiting',
-        typeof phone.fps==='number'?phone.fps.toFixed(0):'Waiting',String(phone.missed??0)];
-      cells.forEach((value,i)=>{const cell=document.createElement('td');cell.textContent=value;if(i===1)cell.className=String(phone.state||'').toLowerCase();row.append(cell);});
+        typeof phone.fps==='number'?phone.fps.toFixed(0):'Waiting',
+        typeof phone.missed==='number'?String(phone.missed):'Waiting'];
+      cells.forEach((value,i)=>{const cell=document.createElement('td');cell.textContent=value;
+        cell.className=i===1?String(phone.state||'unknown').toLowerCase():i>1&&value==='Waiting'?'unknown':'';row.append(cell);});
       $('phones').append(row);
     }
     const ready=data.clients.filter(c=>c.state==='Ready').length;
-    $('summary').textContent=data.clients.length+' connected · '+ready+' ready'+(data.socketError?' · '+data.socketError:'');
-  } catch (error) { $('error').textContent=error.message; }
+    $('summary').textContent=data.clients.length?data.clients.length+' connected // '+ready+' ready'+(data.socketError?' // '+data.socketError:''):'No phones connected'+(data.socketError?' // '+data.socketError:'');
+  } catch (error) { say(error.message, true); }
   setTimeout(refresh,500);
 }
 refresh();

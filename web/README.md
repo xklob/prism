@@ -2,9 +2,13 @@
 
 prism runs in a browser on desktop, tablet, or phone. The four patterns use the Android app’s GLSL shaders. Live inputs and local files use the same Kotlin beat and phrase trackers and the same two BeatNet models. The static bundle includes the models, fonts, licenses, and all runtime code.
 
+![prism web with the Wormhole pattern and its color controls](../docs/screenshots/web-desktop.webp)
+
+A headless Chromium capture of 1.17.0 at 1280 × 800 in ambient mode.
+
 ## Run the release
 
-[Open prism](https://prism.klob.io/) to use the hosted app. It runs in the browser without signing in. To self-host, download **prism-web-1.16.2.zip** from [GitHub Releases](https://github.com/xklob/prism/releases/tag/v1.16.2) and extract it. With Node.js installed, open a terminal in the extracted directory and run:
+[Open prism](https://prism.klob.io/) to use the hosted app. It runs in the browser without signing in. To self-host, download **prism-web-1.17.0.zip** from [GitHub Releases](https://github.com/xklob/prism/releases/tag/v1.17.0) and extract it. With Node.js installed, open a terminal in the extracted directory and run:
 
 ```sh
 node serve.mjs --open
