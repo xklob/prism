@@ -130,7 +130,7 @@ class ReleaseRhythmSmokeTest {
             assertTrue("Signed release starts recording shared system audio", device.hasObject(By.desc("Stop recording")))
             SystemClock.sleep(6000)
             device.takeScreenshot(File(evidence,"release-recording.png"))
-            val label=device.findObject(By.text("Immerse"))!!.visibleBounds
+            val label=device.findObject(By.text("IMMERSE"))!!.visibleBounds
             val screen=instrumentation.uiAutomation.takeScreenshot()
             try {
                 var readable=0

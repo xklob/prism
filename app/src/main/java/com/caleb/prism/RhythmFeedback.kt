@@ -32,9 +32,9 @@ data class RhythmFeedback(
             }
             val bar=when {
                 barReady && timing.manualBar -> "Bar aligned"
-                barReady && timing.holding -> "Bar predicted · ${timing.beatsPerBar} beats"
-                barReady && timing.guided -> "Bar guided · ${timing.beatsPerBar} beats"
-                barReady -> "Bar locked · ${timing.beatsPerBar} beats"
+                barReady && timing.holding -> "Bar predicted // ${timing.beatsPerBar} beats"
+                barReady && timing.guided -> "Bar guided // ${timing.beatsPerBar} beats"
+                barReady -> "Bar locked // ${timing.beatsPerBar} beats"
                 timing.conflict == RhythmConflict.BAR -> "Bar uncertain"
                 else -> "Finding bar"
             }

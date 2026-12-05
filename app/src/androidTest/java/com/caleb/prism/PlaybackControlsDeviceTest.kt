@@ -87,7 +87,7 @@ class PlaybackControlsDeviceTest {
         }
         val evidence = File(context.getExternalFilesDir(null), "review").apply { mkdirs() }
         device.takeScreenshot(File(evidence, "playback-controls-${device.displayWidth}.png"))
-        tap("Done", false); tap("Immerse", false)
+        tap("Done", false); tap("IMMERSE", false)
         device.wait(Until.findObject(By.text("Got it")), 1000)?.click()
         SystemClock.sleep(2600); refresh()
         assertFalse(device.hasObject(By.desc("System playback controls")))

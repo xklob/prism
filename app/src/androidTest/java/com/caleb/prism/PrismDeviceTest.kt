@@ -48,7 +48,7 @@ class PrismDeviceTest {
         assertNotNull("Expected visible action: $text", target)
         target.click()
         SystemClock.sleep(500)
-        if (text == "Immerse") {
+        if (text == "IMMERSE") {
             device.wait(Until.findObject(By.text("Got it")), 1200)?.click()
             SystemClock.sleep(300)
         }
@@ -82,7 +82,7 @@ class PrismDeviceTest {
         click("Done")
         assertEquals(Palette.TIDAL, SettingsStore(context).load().palette)
         assertEquals(Scene.WORMHOLE, SettingsStore(context).load().scene)
-        click("Immerse")
+        click("IMMERSE")
         SystemClock.sleep(2800)
         assertFalse(device.hasObject(By.text("prism")))
         screenshot("05-immersive")
@@ -319,7 +319,7 @@ class PrismDeviceTest {
 
     @Test fun f_juliaFractalAndLandscapeOverlay() {
         launch(Scene.MANDELBROT)
-        click("Immerse")
+        click("IMMERSE")
         SystemClock.sleep(3000)
         screenshot("16-julia-fractal")
         device.click(device.displayWidth / 2, device.displayHeight / 2)

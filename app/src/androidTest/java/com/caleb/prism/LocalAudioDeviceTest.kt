@@ -114,7 +114,7 @@ class LocalAudioDeviceTest {
         assertNull(AudioEngine.audioSessionId)
         assertTrue(AudioEngine.rhythm.locked)
         device.takeScreenshot(File(evidence, "local-file-${device.displayWidth}.png"))
-        device.findObject(By.text("Immerse")).click()
+        device.findObject(By.text("IMMERSE")).click()
         device.wait(Until.findObject(By.text("Got it")), 700)?.click()
         assertTrue(device.wait(Until.gone(By.desc("Local playback controls")), 3000))
         refresh()

@@ -2,16 +2,16 @@ package com.caleb.prism
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,26 +23,25 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.klob.design.KlobShape
+import io.klob.design.KlobTheme
+import io.klob.design.KlobThemeMode
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
-
-private val OverlayInk = Color(0xFF060914)
-private val OverlayAccent = Color(0xFFD9C6FF)
-internal val ReadableText = TextStyle(color = Color.White, shadow = Shadow(Color.Black, Offset(0f, 2f), 7f))
 
 /** One inset, readable panel over the unchanged full-size visual. */
 @Composable
@@ -54,8 +53,12 @@ fun TuningOverlay(
     appSettings: Boolean = false, switchScope: () -> Unit = {},
     minimized: Boolean = false, onMinimize: () -> Unit = {},
     performance: () -> RenderQualityReport = { RenderQualityReport() }, looks: LookLibrary,
-    topControlsHeight: Dp = 100.dp, bottomInset: Dp = 0.dp, chooseFile: () -> Unit = connect
+    topControlsHeight: Dp = 100.dp, bottomInset: Dp = 0.dp, chooseFile: () -> Unit = connect,
+    themeMode: KlobThemeMode = KlobThemeMode.System,
+    onThemeMode: (KlobThemeMode) -> Unit = {},
+    onVersionTap: () -> Unit = {},
 ) {
+    val colors = KlobTheme.colors
     val tabs = if (appSettings) listOf("Audio", "Song", "Effects", "Display", "Diagnostics") else listOf(s.scene.shapeTab, "Color", s.scene.motionTab, "Beat", "Looks")
     var tab by rememberSaveable(appSettings) { mutableStateOf(initialTab.takeIf { it in tabs } ?: tabs.first()) }
     LaunchedEffect(s.scene) { if (tab !in tabs) tab = tabs.first() }
@@ -70,6 +73,10 @@ fun TuningOverlay(
     var inputEnergy by remember { mutableFloatStateOf(0f) }
     val context = LocalContext.current
     val store = remember(context) { SettingsStore(context) }
+    val versionName = remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+            .getOrNull()?.takeIf { it.isNotBlank() } ?: ""
+    }
     var saved by remember(s.scene) { mutableStateOf(store.hasSavedLook(s.scene)) }
     val otherAlpha by animateFloatAsState(if (activeControl == null) 1f else 0f, tween(120), label = "Control visibility")
     LaunchedEffect(notice) { if (notice.isNotEmpty()) { delay(2200); notice = "" } }
@@ -92,36 +99,53 @@ fun TuningOverlay(
         if (tablet && minimized) {
             SidebarHandle("Settings", false, onMinimize, Modifier.align(Alignment.CenterEnd))
         } else if (hidden) {
-            TextButton(onClick = { hidden = false }, modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp)
-                .clip(CircleShape).background(OverlayInk.copy(alpha = 0.4f))) {
-                Text("Show controls", color = Color.White, style = ReadableText)
+            TextButton(
+                onClick = { hidden = false },
+                shape = KlobShape,
+                modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp).prismPanel(),
+            ) {
+                Text("Show controls", color = colors.text)
             }
         } else {
             Column(Modifier.align(if (sidePanel) Alignment.BottomEnd else Alignment.BottomCenter)
                 .then(controlsWidth).heightIn(max = controlsHeight)
-                .clip(RoundedCornerShape(24.dp))
-                .background(OverlayInk.copy(alpha = .92f))
-                .border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(24.dp))
+                .prismPanel()
                 .semantics { contentDescription = "Tuning panel" }
                 .padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Row(Modifier.fillMaxWidth().alpha(otherAlpha), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(if (appSettings) "prism // SETTINGS" else "${s.scene.title} // TUNE", style = ReadableText, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                    Text(if (appSettings) "INPUT · SONG · EFFECTS · DISPLAY" else if (notice.isNotEmpty()) notice else if (s.paused) "PAUSED · CHANGES ARE LIVE" else "LIVE · ${measuredFps.roundToInt()} FPS", style = ReadableText, color = OverlayAccent, fontSize = 9.sp, letterSpacing = 1.sp)
+                Row(Modifier.fillMaxWidth().alpha(otherAlpha), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(if (appSettings) "prism" else s.scene.title, color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                            Text(" // ", color = colors.accent, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.clearAndSetSemantics {})
+                            Text(if (appSettings) "Settings" else "Tune", color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        }
+                        Text(
+                            if (appSettings) "Input // Song // Effects // Display"
+                            else if (notice.isNotEmpty()) notice
+                            else if (s.paused) "Paused // changes are live"
+                            else "Live // ${measuredFps.roundToInt()} FPS",
+                            color = colors.muted, fontSize = 10.sp,
+                        )
+                    }
+                    TextButton(onClick = { if (tablet) onMinimize() else hidden = true }, shape = KlobShape,
+                        modifier = Modifier.semantics { contentDescription = if (tablet) "Minimize settings" else "Hide controls" }) {
+                        Text(if (tablet) "Minimize ›" else "Hide", color = colors.text, fontSize = 12.sp)
+                    }
+                    TextButton(onClick = dismiss, shape = KlobShape) { Text("Done", color = colors.accent, fontSize = 12.sp) }
                 }
-                TextButton(onClick = { if (tablet) onMinimize() else hidden = true },
-                    modifier = Modifier.semantics { contentDescription = if (tablet) "Minimize settings" else "Hide controls" }) {
-                    Text(if (tablet) "Minimize ›" else "Hide", style = ReadableText, fontSize = 12.sp)
-                }
-                TextButton(onClick = dismiss) { Text("Done", style = ReadableText, color = OverlayAccent, fontSize = 12.sp) }
-            }
-                FlowRow(Modifier.fillMaxWidth().alpha(otherAlpha), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                FlowRow(Modifier.fillMaxWidth().alpha(otherAlpha), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     tabs.forEach { name ->
-                        TextButton(onClick = { tab = name }, modifier = Modifier.heightIn(min = 48.dp)
-                            .semantics { role = Role.Tab; selected = tab == name }
-                            .background(if (tab == name) OverlayInk.copy(alpha = 0.58f) else OverlayInk.copy(alpha = 0.18f), CircleShape),
-                            contentPadding = PaddingValues(horizontal = 8.dp)) {
-                            Text(name, style = ReadableText, color = if (tab == name) OverlayAccent else Color.White, fontSize = 12.sp)
+                        val active = tab == name
+                        TextButton(
+                            onClick = { tab = name },
+                            shape = KlobShape,
+                            modifier = Modifier.heightIn(min = 48.dp)
+                                .semantics { role = Role.Tab; selected = active }
+                                .background(if (active) colors.accentSoft else colors.hover, KlobShape)
+                                .border(1.dp, if (active) colors.accentBorder else colors.edge, KlobShape),
+                            contentPadding = PaddingValues(horizontal = 10.dp),
+                        ) {
+                            Text(name, color = if (active) colors.accent else colors.text, fontSize = 12.sp)
                         }
                     }
                 }
@@ -138,19 +162,39 @@ fun TuningOverlay(
                             "Song" -> SongControls(songAssistant, showManualTiming = !tablet)
                             "Effects" -> EffectsControls(s, change, activeControl, ::editing)
                             "Display" -> {
+                                Text("Appearance", color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Spacer(Modifier.height(4.dp))
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    listOf(
+                                        KlobThemeMode.System to "System",
+                                        KlobThemeMode.Light to "Light",
+                                        KlobThemeMode.Dark to "Dark",
+                                    ).forEach { (mode, label) ->
+                                        val isSelected = themeMode == mode
+                                        FilterChip(
+                                            selected = isSelected,
+                                            onClick = { onThemeMode(mode) },
+                                            label = { Text(label, fontSize = 12.sp) },
+                                            shape = KlobShape,
+                                            colors = klobFilterChipColors(),
+                                            border = klobFilterChipBorder(isSelected),
+                                        )
+                                    }
+                                }
+                                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 1.dp, color = colors.line)
                                 RenderQualityControls(s, qualityReport, change)
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
-                                        Text("Battery saver", style = ReadableText, fontSize = 13.sp)
-                                        Text("Lower resolution · 30 fps", style = ReadableText, fontSize = 10.sp)
+                                        Text("Battery saver", color = colors.text, fontSize = 13.sp)
+                                        Text("Lower resolution // 30 fps", color = colors.muted, fontSize = 10.sp)
                                     }
                                     SettingHelp("Battery saver")
                                     Switch(s.batterySaver, { change(s.copy(batterySaver = it)) }, Modifier.semantics { contentDescription = "Battery saver" })
                                 }
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
-                                        Text("Tablet monitor", style = ReadableText, fontSize = 14.sp)
-                                        Text("Song and timing while audio is active", style = ReadableText, fontSize = 12.sp)
+                                        Text("Tablet monitor", color = colors.text, fontSize = 14.sp)
+                                        Text("Song and timing while audio is active", color = colors.muted, fontSize = 12.sp)
                                     }
                                     SettingHelp("Tablet monitor")
                                     Switch(s.tabletMonitor, { change(s.copy(tabletMonitor = it)) },
@@ -162,11 +206,14 @@ fun TuningOverlay(
                                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).alpha(otherAlpha), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     SettingHelp("Palette")
                                     Palette.entries.forEach { palette ->
-                                        Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
-                                            .selectable(s.palette == palette, onClick = { change(s.copy(palette = palette)) }, role = Role.RadioButton)
-                                            .padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Box(Modifier.fillMaxWidth().height(16.dp).clip(CircleShape).background(Brush.horizontalGradient(palette.colors)))
-                                            Text(palette.title, fontSize = 10.sp, style = ReadableText, color = if (s.palette == palette) OverlayAccent else Color.White, modifier = Modifier.padding(top = 6.dp))
+                                        val selectedPalette = s.palette == palette
+                                        Column(Modifier.weight(1f).clip(KlobShape)
+                                            .background(if (selectedPalette) colors.accentSoft else Color.Transparent)
+                                            .border(1.dp, if (selectedPalette) colors.accentBorder else colors.edge, KlobShape)
+                                            .selectable(selectedPalette, onClick = { change(s.copy(palette = palette)) }, role = Role.RadioButton)
+                                            .padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Box(Modifier.fillMaxWidth().height(16.dp).clip(KlobShape).background(Brush.horizontalGradient(palette.colors)))
+                                            Text(palette.title, fontSize = 10.sp, color = if (selectedPalette) colors.accent else colors.text, modifier = Modifier.padding(top = 6.dp))
                                         }
                                     }
                                 }
@@ -181,21 +228,30 @@ fun TuningOverlay(
                             "Audio" -> {
                                 Row(Modifier.fillMaxWidth().alpha(otherAlpha), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
-                                        Text("React to audio", style = ReadableText, fontSize = 13.sp)
-                                        Text("Remembered for ${s.scene.title}", style = ReadableText, fontSize = 10.sp)
+                                        Text("React to audio", color = colors.text, fontSize = 13.sp)
+                                        Text("Remembered for ${s.scene.title}", color = colors.muted, fontSize = 10.sp)
                                     }
                                     SettingHelp("React to audio")
                                     Switch(s.audioEnabled, { change(s.copy(audioEnabled = it)) }, Modifier.semantics { contentDescription = "React to audio" })
                                 }
-                                Row(Modifier.fillMaxWidth().alpha(otherAlpha), verticalAlignment = Alignment.CenterVertically) {
+                                Row(Modifier.fillMaxWidth().alpha(otherAlpha), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     AudioSource.entries.forEach { source ->
-                                        TextButton(onClick = { change(s.copy(source = source)) }, enabled = !captureLocked, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
-                                            Text(source.label, style = ReadableText, fontSize = 11.sp, color = if (source == s.source) OverlayAccent else Color.White)
+                                        val selectedSource = source == s.source
+                                        TextButton(
+                                            onClick = { change(s.copy(source = source)) },
+                                            enabled = !captureLocked,
+                                            shape = KlobShape,
+                                            modifier = Modifier.weight(1f)
+                                                .background(if (selectedSource) colors.accentSoft else Color.Transparent, KlobShape)
+                                                .border(1.dp, if (selectedSource) colors.accentBorder else colors.edge, KlobShape),
+                                            contentPadding = PaddingValues(4.dp),
+                                        ) {
+                                            Text(source.label, fontSize = 11.sp, color = if (selectedSource) colors.accent else colors.text)
                                         }
                                     }
                                     SettingHelp("Input source")
-                                    if (s.source != AudioSource.LOCAL) TextButton(onClick = if (status.running) disconnect else connect, enabled = s.audioEnabled && !connecting && !captureLocked && s.source != AudioSource.LOCAL, contentPadding = PaddingValues(4.dp)) {
-                                        Text(if (connecting) "Wait…" else if (status.running) "Stop" else "Connect", style = ReadableText, fontSize = 11.sp)
+                                    if (s.source != AudioSource.LOCAL) TextButton(onClick = if (status.running) disconnect else connect, enabled = s.audioEnabled && !connecting && !captureLocked && s.source != AudioSource.LOCAL, shape = KlobShape, contentPadding = PaddingValues(4.dp)) {
+                                        Text(if (connecting) "Wait…" else if (status.running) "Stop" else "Connect", fontSize = 11.sp)
                                     }
                                 }
                                 if (s.source == AudioSource.LOCAL) LocalFileSettings(chooseFile, captureLocked)
@@ -204,7 +260,7 @@ fun TuningOverlay(
                                     RhythmMonitor(status.running, timing, timingNow, inputEnergy)
                                     if (!tablet && s.source != AudioSource.LOCAL) TimingControls(s, status.running, timing, change)
                                 }
-                                if (status.message != null) Text(status.message, style = ReadableText, fontSize = 10.sp, modifier = Modifier.alpha(otherAlpha))
+                                if (status.message != null) Text(status.message, color = colors.muted, fontSize = 10.sp, modifier = Modifier.alpha(otherAlpha))
                                 slider("Sync offset", s.syncOffsetMs, -250f..250f, "%+.0f ms".format(s.syncOffsetMs)) { change(s.copy(syncOffsetMs = it)) }
                                 slider("Input gain", s.sensitivity, 0.4f..4f, "%.1f×".format(s.sensitivity)) { change(s.copy(sensitivity = it)) }
                             }
@@ -213,17 +269,28 @@ fun TuningOverlay(
                 }
                 if (!appSettings && !compactHeight) Row(Modifier.fillMaxWidth().alpha(otherAlpha), horizontalArrangement = Arrangement.SpaceBetween) {
                     SettingHelp("Saved looks")
-                    TextButton(onClick = { change(s.randomLook()); notice = "New variation" }) { Text("Shuffle", style = ReadableText, fontSize = 11.sp) }
-                    TextButton(onClick = { store.saveLook(s); saved = true; notice = "Look saved for ${s.scene.title}" }) { Text("Save", style = ReadableText, fontSize = 11.sp) }
-                    TextButton(onClick = { change(store.loadLook(s.scene, s.source).copy(paused = s.paused)); notice = "Saved look restored" }, enabled = saved) { Text("Recall", style = ReadableText, fontSize = 11.sp, color = if (saved) Color.White else Color.LightGray.copy(alpha = 0.6f)) }
-                    TextButton(onClick = { change(s.resetLook()); notice = "Scene defaults restored" }) { Text("Reset", style = ReadableText, fontSize = 11.sp) }
+                    TextButton(onClick = { change(s.randomLook()); notice = "New variation" }, shape = KlobShape) { Text("Shuffle", color = colors.text, fontSize = 11.sp) }
+                    TextButton(onClick = { store.saveLook(s); saved = true; notice = "Look saved for ${s.scene.title}" }, shape = KlobShape) { Text("Save", color = colors.text, fontSize = 11.sp) }
+                    TextButton(onClick = { change(store.loadLook(s.scene, s.source).copy(paused = s.paused)); notice = "Saved look restored" }, enabled = saved, shape = KlobShape) { Text("Recall", fontSize = 11.sp, color = if (saved) colors.text else colors.muted.copy(alpha = 0.6f)) }
+                    TextButton(onClick = { change(s.resetLook()); notice = "Scene defaults restored" }, shape = KlobShape) { Text("Reset", color = colors.text, fontSize = 11.sp) }
                 }
-                Row(Modifier.fillMaxWidth().alpha(otherAlpha), horizontalArrangement = Arrangement.End) {
+                Row(Modifier.fillMaxWidth().alpha(otherAlpha), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    if (appSettings && versionName.isNotEmpty()) {
+                        Text(
+                            text = "prism // v$versionName",
+                            color = colors.muted,
+                            fontSize = 11.sp,
+                            modifier = Modifier
+                                .pointerInput(Unit) { detectTapGestures { onVersionTap() } }
+                                .padding(vertical = 8.dp, horizontal = 4.dp),
+                        )
+                        Spacer(Modifier.weight(1f))
+                    }
                     if (!appSettings && compactHeight) {
                         var actions by remember { mutableStateOf(false) }
                         Box {
-                            TextButton(onClick = { actions = true }) { Text("Look actions", style = ReadableText, fontSize = 11.sp) }
-                            DropdownMenu(actions, { actions = false }) {
+                            TextButton(onClick = { actions = true }, shape = KlobShape) { Text("Look actions", color = colors.text, fontSize = 11.sp) }
+                            DropdownMenu(actions, { actions = false }, shape = KlobShape, containerColor = colors.surface) {
                                 DropdownMenuItem({ Text("Shuffle") }, { actions = false; change(s.randomLook()) })
                                 DropdownMenuItem({ Text("Save") }, { actions = false; store.saveLook(s); saved = true })
                                 DropdownMenuItem({ Text("Recall") }, { actions = false; change(store.loadLook(s.scene, s.source).copy(paused = s.paused)) }, enabled = saved)
@@ -231,8 +298,8 @@ fun TuningOverlay(
                             }
                         }
                     }
-                    TextButton(onClick = switchScope) {
-                        Text(if (appSettings) "${s.scene.title} settings" else "App settings", style = ReadableText, color = OverlayAccent, fontSize = 11.sp)
+                    TextButton(onClick = switchScope, shape = KlobShape) {
+                        Text(if (appSettings) "${s.scene.title} settings" else "App settings", color = colors.accent, fontSize = 11.sp)
                     }
                 }
             }
@@ -245,6 +312,7 @@ fun TuningOverlay(
     label: String, value: Float, range: ClosedFloatingPointRange<Float>, formatted: String,
     steps: Int, active: String?, editing: (String?) -> Unit, change: (Float) -> Unit
 ) {
+    val colors = KlobTheme.colors
     val interactions = remember { MutableInteractionSource() }
     val dragging by interactions.collectIsDraggedAsState()
     val alpha by animateFloatAsState(if (active == null || active == label) 1f else 0f, tween(120), label = "Slider visibility")
@@ -253,22 +321,21 @@ fun TuningOverlay(
     }
     Column(Modifier.fillMaxWidth().alpha(alpha).padding(top = 4.dp, bottom = 2.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = ReadableText, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text(label, color = colors.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
             SettingHelp(label)
-            Text(formatted, style = ReadableText, color = OverlayAccent, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+            Text(formatted, color = colors.accent, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
         }
         Slider(value, onValueChange = change, onValueChangeFinished = { editing(null) }, valueRange = range, steps = steps,
             interactionSource = interactions, modifier = Modifier.fillMaxWidth().height(48.dp).semantics { contentDescription = label },
-            thumb = { Box(Modifier.size(14.dp).background(Color.White, CircleShape).border(1.dp, OverlayInk.copy(alpha = 0.5f), CircleShape)) },
+            thumb = { Box(Modifier.size(14.dp).background(colors.accent, CircleShape).border(1.dp, colors.surface, CircleShape)) },
             track = {
                 Canvas(Modifier.fillMaxWidth().height(24.dp)) {
                     val fraction = ((value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
                     val y = size.height / 2
-                    drawLine(Color.Black.copy(alpha = 0.7f), Offset(0f, y), Offset(size.width, y), 5.dp.toPx(), StrokeCap.Round)
-                    drawLine(Color.White.copy(alpha = 0.32f), Offset(0f, y), Offset(size.width, y), 2.dp.toPx(), StrokeCap.Round)
-                    drawLine(OverlayAccent, Offset(0f, y), Offset(size.width * fraction, y), 2.dp.toPx(), StrokeCap.Round)
+                    drawLine(colors.line, Offset(0f, y), Offset(size.width, y), 3.dp.toPx(), StrokeCap.Butt)
+                    drawLine(colors.accent, Offset(0f, y), Offset(size.width * fraction, y), 3.dp.toPx(), StrokeCap.Butt)
                 }
             },
-            colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = OverlayAccent, inactiveTrackColor = Color.White.copy(alpha = 0.3f)))
+            colors = SliderDefaults.colors(thumbColor = colors.accent, activeTrackColor = colors.accent, inactiveTrackColor = colors.line))
     }
 }

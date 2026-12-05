@@ -136,7 +136,7 @@ class RecordingDeviceTest {
             assertEquals(2, AudioEngine.status.value.channels)
             SystemClock.sleep(2500)
             assertTrue("Capture populates the timing history", AudioEngine.diagnostics.snapshot().isNotEmpty())
-            val label = device.findObject(By.text("Immerse"))!!.visibleBounds
+            val label = device.findObject(By.text("IMMERSE"))!!.visibleBounds
             val screen = instrumentation.uiAutomation.takeScreenshot()
             try {
                 var readable = 0
@@ -158,7 +158,7 @@ class RecordingDeviceTest {
             SystemClock.sleep(1500)
             device.takeScreenshot(File(evidence, "recording-overlay.png"))
             click("Done")
-            click("Immerse")
+            click("IMMERSE")
             device.wait(Until.findObject(By.text("Got it")), 700)?.click()
             if (android.os.Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.clearCache()
             assertFalse("Immerse hides the recording control", device.hasObject(By.desc("Stop recording")))

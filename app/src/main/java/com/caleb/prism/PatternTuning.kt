@@ -10,6 +10,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.klob.design.KlobShape
+import io.klob.design.KlobTheme
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -17,12 +19,13 @@ import kotlin.math.roundToInt
 /** Only controls used by the selected renderer belong in its tuning pages. */
 @Composable internal fun PatternGeometry(s: VisualSettings, change: (VisualSettings) -> Unit,
                                          active: String?, editing: (String?) -> Unit, otherAlpha: Float) {
+    val colors = KlobTheme.colors
     @Composable fun slider(label: String, value: Float, range: ClosedFloatingPointRange<Float>,
                            formatted: String = "%.2f".format(value), steps: Int = 0, set: (Float) -> Unit) =
         OverlaySlider(label, value, range, formatted, steps, active, editing, set)
     @Composable fun toggle(label: String, value: Boolean, set: (Boolean) -> Unit) {
         Row(Modifier.fillMaxWidth().alpha(otherAlpha), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = ReadableText, modifier = Modifier.weight(1f), fontSize = 13.sp)
+            Text(label, color = colors.text, modifier = Modifier.weight(1f), fontSize = 13.sp)
             SettingHelp(label)
             Switch(value, set, Modifier.semantics { contentDescription = label })
         }
@@ -33,8 +36,15 @@ import kotlin.math.roundToInt
             Row(Modifier.fillMaxWidth().alpha(otherAlpha), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 SettingHelp("Space shape")
                 listOf("Chamber", "Gallery", "Tunnel").forEachIndexed { index, label ->
-                    FilterChip(selected = s.kaleidoscopeShape == index, onClick = { change(s.copy(kaleidoscopeShape = index)) },
-                        label = { Text(label, fontSize = 12.sp) })
+                    val selected = s.kaleidoscopeShape == index
+                    FilterChip(
+                        selected = selected,
+                        onClick = { change(s.copy(kaleidoscopeShape = index)) },
+                        label = { Text(label, fontSize = 12.sp) },
+                        shape = KlobShape,
+                        colors = klobFilterChipColors(),
+                        border = klobFilterChipBorder(selected),
+                    )
                 }
             }
             slider("Fractal detail", s.complexity, 0f..1f, "${32 + (s.complexity * 40).toInt()} steps") { change(s.copy(complexity = it)) }
@@ -90,10 +100,11 @@ import kotlin.math.roundToInt
 
 @Composable internal fun PatternBeat(s: VisualSettings, change: (VisualSettings) -> Unit,
                                      active: String?, editing: (String?) -> Unit, otherAlpha: Float) {
+    val colors = KlobTheme.colors
     @Composable fun slider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, formatted: String = "${(value * 100).roundToInt()}%", set: (Float) -> Unit) =
         OverlaySlider(label, value, range, formatted, 0, active, editing, set)
     Row(Modifier.fillMaxWidth().alpha(otherAlpha), verticalAlignment = Alignment.CenterVertically) {
-        Text("React to audio", style = ReadableText, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text("React to audio", color = colors.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
         SettingHelp("React to audio")
         Switch(s.audioEnabled, { change(s.copy(audioEnabled = it)) }, Modifier.semantics { contentDescription = "React to audio" })
     }

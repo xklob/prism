@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -18,8 +19,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.klob.design.KlobShape
+import io.klob.design.KlobTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -29,8 +33,10 @@ import kotlin.math.*
 private val BeatColor = Color(0xFF80E4F4)
 private val BarColor = Color(0xFFFFA5CD)
 private val PhraseColor = Color(0xFFB8F4BA)
+private val PlotInk = Color(0xFF171717)
 
 @Composable internal fun TimingDiagnosticsControls(running: Boolean) {
+    val colors = KlobTheme.colors
     var samples by remember { mutableStateOf(AudioEngine.diagnostics.snapshot()) }
     var frozen by remember { mutableStateOf(false) }
     var seconds by remember { mutableIntStateOf(8) }
@@ -55,26 +61,36 @@ private val PhraseColor = Color(0xFFB8F4BA)
     }
     LaunchedEffect(frozen) { while (!frozen) { samples = AudioEngine.diagnostics.snapshot(); delay(100) } }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Beat grid", style = ReadableText, modifier = Modifier.weight(1f))
+        Text("Beat Grid", color = colors.text, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
         SettingHelp("Beat grid diagnostics")
-        Text(if (frozen) "FROZEN" else if (running) "LIVE" else "STOPPED", style = ReadableText, fontSize = 10.sp)
+        Text(if (frozen) "Frozen" else if (running) "Live" else "Stopped", color = if (running && !frozen) colors.accent else colors.muted, fontSize = 11.sp)
     }
-    Text("Detector evidence against the predicted grid", style = ReadableText, fontSize = 11.sp)
+    Text("Detector evidence against the predicted grid", color = colors.muted, fontSize = 11.sp)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (duration in listOf(8, 16)) FilterChip(seconds == duration, { seconds = duration }, { Text("${duration}s") })
-        TextButton(onClick = { frozen = !frozen }) { Text(if (frozen) "LIVE VIEW" else "FREEZE") }
+        for (duration in listOf(8, 16)) {
+            val selected = seconds == duration
+            FilterChip(
+                selected = selected,
+                onClick = { seconds = duration },
+                label = { Text("${duration}s") },
+                shape = KlobShape,
+                colors = klobFilterChipColors(),
+                border = klobFilterChipBorder(selected),
+            )
+        }
+        TextButton(onClick = { frozen = !frozen }, shape = KlobShape) { Text(if (frozen) "Live view" else "Freeze") }
         SettingHelp("Freeze graph")
     }
     val tail = samples.lastOrNull()
     val points = if (tail == null) emptyList() else samples.filter { it.rhythm.timestamp >= tail.rhythm.timestamp - seconds }
-    if (points.isEmpty()) Text("Connect audio to collect timing evidence. The last 60 seconds stay available after capture stops.", style = ReadableText, fontSize = 12.sp)
-    Text("Cyan: beat prediction // pink: downbeat prediction", style = ReadableText, fontSize = 10.sp)
+    if (points.isEmpty()) Text("Connect audio to collect timing evidence. The last 60 seconds stay available after capture stops.", color = colors.muted, fontSize = 12.sp)
+    Text("Cyan: beat prediction // pink: downbeat prediction", color = colors.muted, fontSize = 10.sp)
     TimingGraph(points, seconds, confidence = false)
-    Text("Vertical lines: tracked beats // green: bar starts", style = ReadableText, fontSize = 10.sp)
+    Text("Vertical lines: tracked beats // green: bar starts", color = colors.muted, fontSize = 10.sp)
     Spacer(Modifier.height(10.dp))
-    Text("Confidence // beat, bar, phrase", style = ReadableText, fontSize = 12.sp)
+    Text("Confidence // beat, bar, phrase", color = colors.text, fontSize = 12.sp)
     TimingGraph(points, seconds, confidence = true)
-    Text("Cyan: beat // pink: bar // green: phrase", style = ReadableText, fontSize = 10.sp)
+    Text("Cyan: beat // pink: bar // green: phrase", color = colors.muted, fontSize = 10.sp)
     tail?.let { sample ->
         val r = sample.rhythm; val p = sample.phrase
         val error = TimingDiagnostics.phaseErrorMs(r)?.let { "%+.0f ms".format(it) } ?: "No recent match"
@@ -84,24 +100,27 @@ private val PhraseColor = Color(0xFFB8F4BA)
             if (!r.signalPresent) "No signal" else null,
             if (r.conflict != RhythmConflict.NONE) "${r.conflict.name.lowercase()} conflict" else null).joinToString(" // ")
         Text("${"%.1f".format(r.bpm)} BPM // beat ${r.beatInBar(r.timestamp)} of ${r.beatsPerBar}\nPhrase ${p.bar ?: "?"} of ${p.bars} // ${if (p.manual) "manual" else "estimated"}",
-            style = ReadableText, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
-        Text("Matched-beat offset: $error", style = ReadableText, fontSize = 11.sp)
+            color = colors.text, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
+        Text("Matched-beat offset: $error", color = colors.text, fontSize = 11.sp)
         Text("Beat ${(r.confidence*100).roundToInt()}% // bar ${(r.barConfidence*100).roundToInt()}% // phrase ${(p.confidence*100).roundToInt()}%",
-            style = ReadableText, fontSize = 11.sp)
-        if (flags.isNotBlank()) Text(flags, style = ReadableText, fontSize = 11.sp)
+            color = colors.muted, fontSize = 11.sp)
+        if (flags.isNotBlank()) Text(flags, color = colors.muted, fontSize = 11.sp)
     }
     Text("Confidence is evidence strength, not accuracy. Beat offsets compare the detector to its own grid; they do not measure speaker or screen latency.",
-        style = ReadableText, fontSize = 10.sp, modifier = Modifier.padding(top = 8.dp))
+        color = colors.muted, fontSize = 10.sp, modifier = Modifier.padding(top = 8.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { export.launch("prism-timing.csv") }, enabled = samples.isNotEmpty()) { Text("EXPORT CSV") }
+        TextButton(onClick = { export.launch("prism-timing.csv") }, enabled = samples.isNotEmpty(), shape = KlobShape) { Text("Export CSV") }
         SettingHelp("Export timing CSV")
-        TextButton(onClick = { AudioEngine.diagnostics.clear(); samples = emptyList() }) { Text("CLEAR") }
+        TextButton(onClick = { AudioEngine.diagnostics.clear(); samples = emptyList() }, shape = KlobShape) { Text("Clear") }
     }
-    if (message.isNotBlank()) Text(message, style = ReadableText, fontSize = 11.sp, modifier = Modifier.bringIntoViewRequester(feedback))
+    if (message.isNotBlank()) Text(message, color = colors.text, fontSize = 11.sp, modifier = Modifier.bringIntoViewRequester(feedback))
 }
 
 @Composable private fun TimingGraph(samples: List<TimingSample>, seconds: Int, confidence: Boolean) {
-    Canvas(Modifier.fillMaxWidth().height(if (confidence) 85.dp else 130.dp).background(Color.Black.copy(alpha = .65f))
+    val lineColor = KlobTheme.colors.line
+    Canvas(Modifier.fillMaxWidth().height(if (confidence) 85.dp else 130.dp)
+        .background(PlotInk, KlobShape)
+        .border(1.dp, lineColor, KlobShape)
         .semantics { contentDescription = if (confidence) "Beat, bar, and phrase confidence history" else "Beat predictions and tracked grid" }) {
         val end = samples.lastOrNull()?.rhythm?.timestamp ?: return@Canvas
         fun x(time: Double) = ((time - end + seconds) / seconds * size.width).toFloat()

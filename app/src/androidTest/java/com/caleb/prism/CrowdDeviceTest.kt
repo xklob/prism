@@ -61,7 +61,7 @@ class CrowdDeviceTest {
         assertFalse("Participants do not capture microphone audio", AudioEngine.status.value.running)
         assertTrue(device.takeScreenshot(File(evidence, "crowd-connected.png")))
         click("Done")
-        click("Immerse")
+        click("IMMERSE")
         SystemClock.sleep(2600)
         var white = 0; var black = 0
         val until = SystemClock.elapsedRealtime() + 5000
@@ -85,7 +85,7 @@ class CrowdDeviceTest {
         assertTrue(waitForText("Ready · Following the VJ", 20000))
         click("Blank my screen")
         click("Done")
-        click("Immerse")
+        click("IMMERSE")
         SystemClock.sleep(700)
         val blank = instrumentation.uiAutomation.takeScreenshot()
         assertEquals(Color.BLACK, blank.getPixel(blank.width / 2, blank.height / 2))

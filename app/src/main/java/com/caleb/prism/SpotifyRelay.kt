@@ -136,22 +136,23 @@ object SpotifyRelay {
 }
 
 @Composable fun SpotifyRelayControls(locked: Boolean) {
+    val colors = io.klob.design.KlobTheme.colors
     val context = LocalContext.current
     LaunchedEffect(Unit) { SpotifyRelay.init(context); while (true) { SpotifyRelay.refresh(); kotlinx.coroutines.delay(1000) } }
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Spotify compatibility", color = androidx.compose.ui.graphics.Color.White, fontSize = 12.sp)
-                Text("Optional Shizuku audio relay", color = androidx.compose.ui.graphics.Color(0xFFB6B8C8), fontSize = 10.sp)
+                Text("Spotify compatibility", color = colors.text, fontSize = 12.sp)
+                Text("Optional Shizuku audio relay", color = colors.muted, fontSize = 10.sp)
             }
             SettingHelp("Spotify compatibility")
             Switch(SpotifyRelay.enabled, SpotifyRelay::updateEnabled, enabled = !locked && android.os.Build.VERSION.SDK_INT >= 33,
                 modifier = Modifier.semantics { contentDescription = "Spotify compatibility" })
         }
         if (SpotifyRelay.enabled) {
-            Text(SpotifyRelay.description, color = androidx.compose.ui.graphics.Color(0xFFB6B8C8), fontSize = 11.sp)
-            TextButton(onClick = SpotifyRelay::openSetup) { Text("OPEN SHIZUKU", fontSize = 11.sp) }
-            Text("Disconnect audio to change this setting.", color = androidx.compose.ui.graphics.Color(0xFFB6B8C8), fontSize = 10.sp)
+            Text(SpotifyRelay.description, color = colors.muted, fontSize = 11.sp)
+            TextButton(onClick = SpotifyRelay::openSetup, shape = io.klob.design.KlobShape) { Text("Open Shizuku", fontSize = 11.sp) }
+            Text("Disconnect audio to change this setting.", color = colors.muted, fontSize = 10.sp)
         }
     }
 }

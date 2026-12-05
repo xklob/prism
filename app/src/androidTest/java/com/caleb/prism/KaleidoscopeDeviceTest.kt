@@ -64,7 +64,7 @@ class KaleidoscopeDeviceTest {
         assertEquals(tuned, store.loadLook(Scene.KALEIDOSCOPE, tuned.source))
         assertEquals(9, store.load().scene.id)
         device.takeScreenshot(File(evidence, "kaleidoscope-tuning-${device.displayWidth}.png"))
-        click("Done"); click("Immerse")
+        click("Done"); click("IMMERSE")
         device.wait(Until.findObject(By.text("Got it")), 1000)?.click()
         SystemClock.sleep(2800); refresh()
         assertFalse("Immerse hides the recorder", device.hasObject(By.desc("Record session")))

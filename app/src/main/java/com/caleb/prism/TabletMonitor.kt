@@ -1,25 +1,22 @@
 package com.caleb.prism
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.klob.design.KlobTheme
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /** Live tablet status shares a column with the optional timing controls. */
 @Composable fun TabletMonitor(assistant: SongAssistant, modifier: Modifier = Modifier, local: Boolean = false) {
+    val colors = KlobTheme.colors
     val capture by AudioEngine.status.collectAsStateWithLifecycle()
     val file by LocalAudio.state.collectAsStateWithLifecycle()
     var rhythm by remember { mutableStateOf(RhythmState()) }
@@ -33,22 +30,20 @@ import kotlin.math.roundToInt
             delay(100)
         }
     }
-    val shape = RoundedCornerShape(14.dp)
-    Column(modifier.clip(shape).background(Color(0xD9060914))
-        .border(1.dp, Color.White.copy(alpha = .14f), shape)
+    Column(modifier.prismPanel(0.92f)
         .semantics { contentDescription = "Tablet song and timing monitor" }
         .padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (local) {
-            Text(file.title, color = Color.White, fontSize = 12.sp)
+            Text(file.title, color = colors.text, fontSize = 12.sp)
             if (!capture.running) {
-                Text(listOfNotNull(file.bpm.takeIf { it > 0 }?.let { "${it.roundToInt()} BPM" }, "Paused").joinToString(" · "),
-                    color = Color(0xFFCBC9D4), fontSize = 11.sp)
+                Text(listOfNotNull(file.bpm.takeIf { it > 0 }?.let { "${it.roundToInt()} BPM" }, "Paused").joinToString(" // "),
+                    color = colors.muted, fontSize = 11.sp)
                 return@Column
             }
         } else SongMonitor(assistant)
-        HorizontalDivider(color = Color.White.copy(alpha = .12f))
+        HorizontalDivider(thickness = 1.dp, color = colors.line)
         RhythmMonitor(capture.running, rhythm, now, energy, details = false, showPhrase = false)
-        if (!capture.running) capture.message?.let { Text(it, color = Color(0xFFCBC9D4), fontSize = 11.sp) }
+        if (!capture.running) capture.message?.let { Text(it, color = colors.muted, fontSize = 11.sp) }
         val fresh = capture.running && rhythm.signalPresent && now - rhythm.timestamp in -.1.. .5
         ConfidenceMeter("Phrase", if (fresh) phrase.confidence else 0f,
             fresh && phrase.bar != null, fresh && phrase.manual, Modifier.fillMaxWidth())

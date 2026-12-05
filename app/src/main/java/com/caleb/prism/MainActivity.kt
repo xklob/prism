@@ -10,7 +10,10 @@ import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.WindowManager
+import io.klob.design.KlobThemeMode
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -43,6 +46,10 @@ class MainActivity : ComponentActivity() {
     private var foreground = false
     private var unlockedOrientation: Int? = null
     private var capturePrompt: android.app.AlertDialog? = null
+    private var themeMode by mutableStateOf(KlobThemeMode.System)
+    private val easterEgg = KonamiEasterEgg()
+    private var rainbowOn by mutableStateOf(false)
+    private var textFieldFocused = false
 
     private fun wantsAudio() = (!crowd.connected || crowd.source) && ((settings.audioEnabled && !settings.paused) || recording.state.value.busy)
 
@@ -97,6 +104,7 @@ class MainActivity : ComponentActivity() {
         )
         SpotifyRelay.init(this)
         LocalAudio.init(this)
+        themeMode = PrismThemePrefs.load(this)
         store = SettingsStore(this)
         crowd = CrowdClient(this)
         if (intent.data?.scheme == "prism" && intent.data?.host == "crowd") crowdInvitation = intent.dataString.orEmpty()
@@ -157,7 +165,13 @@ class MainActivity : ComponentActivity() {
                 onOpenRecording = { openRecording(it, false) },
                 onShareRecording = { openRecording(it, true) }, songAssistant = songAssistant,
                 looks = looks, crowd = crowd, crowdInvitation = crowdInvitation, onCrowdJoin = ::joinCrowd,
-                onCrowdLeave = ::leaveCrowd, onCrowdBrightness = ::crowdBrightness
+                onCrowdLeave = ::leaveCrowd, onCrowdBrightness = ::crowdBrightness,
+                themeMode = themeMode,
+                onThemeMode = { mode -> themeMode = mode; PrismThemePrefs.save(this, mode) },
+                rainbowOn = rainbowOn,
+                onVersionTap = { rainbowOn = easterEgg.onVersionTap(SystemClock.uptimeMillis()) },
+                onExitRainbow = { rainbowOn = easterEgg.exit() },
+                onTextFieldFocusChanged = { focused -> textFieldFocused = focused; if (focused) easterEgg.resetKeys() }
             )
         }
     }
@@ -243,9 +257,9 @@ class MainActivity : ComponentActivity() {
         if (message == null) { connectAudio(); return }
         if (capturePrompt != null) return
         capturePrompt = android.app.AlertDialog.Builder(this)
-            .setTitle(if (source == AudioSource.SYSTEM) "Connect system audio" else "Microphone already in use")
+            .setTitle(if (source == AudioSource.SYSTEM) "Connect System Audio" else "Microphone Already In Use")
             .setMessage(message)
-            .setNegativeButton("CANCEL", null)
+            .setNegativeButton("Cancel", null)
             .setPositiveButton("CONTINUE") { _, _ -> if (settings.source == source) connectAudio() }
             .create().also { dialog ->
                 dialog.setOnDismissListener { capturePrompt = null }
@@ -383,6 +397,31 @@ class MainActivity : ComponentActivity() {
             AudioEngine.stop()
         }
         super.onPause()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            if (textFieldFocused || currentFocus?.onCheckIsTextEditor() == true) {
+                easterEgg.resetKeys()
+            } else if (!event.hasNoModifiers()) {
+                easterEgg.resetKeys()
+            } else {
+                val key = when (event.keyCode) {
+                    KeyEvent.KEYCODE_DPAD_UP -> KonamiKey.UP
+                    KeyEvent.KEYCODE_DPAD_DOWN -> KonamiKey.DOWN
+                    KeyEvent.KEYCODE_DPAD_LEFT -> KonamiKey.LEFT
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> KonamiKey.RIGHT
+                    KeyEvent.KEYCODE_B, KeyEvent.KEYCODE_BUTTON_B -> KonamiKey.B
+                    KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_BUTTON_A -> KonamiKey.A
+                    KeyEvent.KEYCODE_ESCAPE -> KonamiKey.ESCAPE
+                    else -> KonamiKey.OTHER
+                }
+                val result = easterEgg.onKeyDown(key)
+                rainbowOn = result.active
+                if (result.consume) return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onDestroy() {

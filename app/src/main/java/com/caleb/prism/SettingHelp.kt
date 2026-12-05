@@ -6,30 +6,42 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.klob.design.KlobShape
+import io.klob.design.KlobTheme
 import kotlinx.coroutines.launch
 
 /** Touch opens persistent help; hover/long press and accessibility work too. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable internal fun SettingHelp(label: String) {
+    val colors = KlobTheme.colors
     val description = settingHelp(label) ?: return
     val state = rememberTooltipState(isPersistent = true)
     BackHandler(state.isVisible) { state.dismiss() }
     val scope = rememberCoroutineScope()
     TooltipBox(positionProvider = TooltipDefaults.rememberRichTooltipPositionProvider(), state = state,
         tooltip = {
-            RichTooltip(modifier = Modifier.widthIn(max = 300.dp), title = { Text(label) },
-                action = { TextButton(onClick = { state.dismiss() }) { Text("Close") } }) {
+            RichTooltip(
+                modifier = Modifier.widthIn(max = 300.dp),
+                shape = KlobShape,
+                colors = TooltipDefaults.richTooltipColors(
+                    containerColor = colors.surface,
+                    contentColor = colors.text,
+                    titleContentColor = colors.text,
+                    actionContentColor = colors.accent,
+                ),
+                title = { Text(label) },
+                action = { TextButton(onClick = { state.dismiss() }, shape = KlobShape) { Text("Close") } },
+            ) {
                 Text(description, modifier = Modifier.semantics { contentDescription = "$label help" }, fontSize = 13.sp)
             }
         }) {
         IconButton(onClick = { scope.launch { state.show() } },
             modifier = Modifier.size(32.dp).semantics { contentDescription = "About $label" }) {
-            Text("ⓘ", fontSize = 18.sp, color = Color.White.copy(alpha = .85f))
+            Text("ⓘ", fontSize = 18.sp, color = colors.muted)
         }
     }
 }

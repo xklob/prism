@@ -64,7 +64,7 @@ class HomeLayoutDeviceTest {
         assertTrue("Selection is exposed to accessibility",
             generateSequence(selected) { it.parent }.take(3).any { it.isSelected || it.isChecked })
         hud().forEach { assertFalse("Home panel overlaps a persistent control", Rect.intersects(panel, it)) }
-        for (label in listOf("Kaleidoscope", "Tune", "Immerse") + if (compact) emptyList() else listOf("prism", "App settings", "Join crowd show"))
+        for (label in listOf("Kaleidoscope", "Tune", "IMMERSE") + if (compact) emptyList() else listOf("prism", "App settings", "Join crowd show"))
             assertTrue("$label is backed by the panel", panel.contains(text(label).visibleBounds))
         device.takeScreenshot(File(evidence, "home-panel-${device.displayWidth}-${context.resources.configuration.fontScale}.png"))
         if (!device.hasObject(By.desc("Previous pattern"))) node("Pattern Mandelbrot").click() else node("Previous pattern").click()
@@ -74,7 +74,7 @@ class HomeLayoutDeviceTest {
         text("Tune").click(); SystemClock.sleep(400)
         val tuning = node("Tuning panel").visibleBounds
         hud().forEach { assertFalse("Tuning overlaps a persistent control", Rect.intersects(tuning, it)) }
-        text("Done").click(); text("Immerse").click()
+        text("Done").click(); text("IMMERSE").click()
         device.wait(Until.findObject(By.text("Got it")), 500)?.click()
         SystemClock.sleep(800); refresh()
         assertFalse(device.hasObject(By.descStartsWith("Current frame rate")))
