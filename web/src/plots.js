@@ -68,7 +68,7 @@ export class Diagnostics {
         r.conflict !== 'NONE' ? r.conflict : '',
       ]
         .filter(Boolean)
-        .join(' · '),
+        .join(' // '),
     });
     while (this.rows.length > 3000 || r.timestamp - this.rows[0].time > 60) this.rows.shift();
   }

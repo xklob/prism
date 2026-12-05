@@ -71,7 +71,7 @@ export class Recorder extends EventTarget {
     }
     this.rec = rec;
     this.active = true;
-    this.size = `${canvas.width} × ${canvas.height} · ${fps} fps target`;
+    this.size = `${canvas.width} × ${canvas.height} // ${fps} fps target`;
   }
   stop() {
     if (this.rec && this.rec.state !== 'inactive') this.rec.stop();

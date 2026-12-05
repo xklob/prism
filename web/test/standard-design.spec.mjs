@@ -16,25 +16,36 @@ async function enterCode(page) {
   for (const key of sequence) await page.keyboard.press(key);
 }
 
+async function tapSevenTimes(locator) {
+  await locator.evaluate((el) => {
+    for (let i = 0; i < 7; i++) {
+      el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, isPrimary: true }));
+    }
+  });
+}
+
 test('the Standard Design rainbow works with touch, key sequence, reduced motion and Immerse', async ({
   page,
 }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Wormhole', exact: true }).waitFor();
-  const rainbow = page.getByRole('button', { name: 'Rainbow effect', exact: true });
   const settings = page.getByRole('button', { name: 'Settings', exact: true });
   const root = page.locator('html');
+  const tapLabel = page.locator('[data-konami-taps]');
   await settings.click();
-  await expect(rainbow).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-konami-toggle]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /rainbow/i })).toHaveCount(0);
   await expect(page.locator('.brand .slash')).toHaveAttribute('aria-hidden', 'true');
+  await expect(tapLabel).toBeVisible();
   await enterCode(page);
-  await expect(rainbow).toHaveAttribute('aria-pressed', 'true');
+  await expect(root).toHaveClass(/psychedelic/);
   await page.getByRole('button', { name: 'Tune', exact: true }).click();
   await settings.click();
-  await expect(rainbow).toHaveAttribute('aria-pressed', 'true');
-  await rainbow.click();
+  await expect(root).toHaveClass(/psychedelic/);
+  await enterCode(page);
   await expect(root).not.toHaveClass(/psychedelic/);
-  await rainbow.click();
+  await tapSevenTimes(tapLabel);
+  await expect(root).toHaveClass(/psychedelic/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await page.locator('[data-konami-ink]').evaluate((el) => getComputedStyle(el).animationName)).toBe(
     'none'
@@ -42,17 +53,16 @@ test('the Standard Design rainbow works with touch, key sequence, reduced motion
   expect(await page.locator('body').evaluate((el) => getComputedStyle(el, '::before').animationName)).toBe(
     'none'
   );
-  await enterCode(page);
-  await expect(rainbow).toHaveAttribute('aria-pressed', 'false');
+  await tapSevenTimes(tapLabel);
+  await expect(root).not.toHaveClass(/psychedelic/);
   await page.locator('select').first().focus();
   await enterCode(page);
   await expect(root).not.toHaveClass(/psychedelic/);
-  await rainbow.click();
+  await tapSevenTimes(tapLabel);
+  await expect(root).toHaveClass(/psychedelic/);
   await page.getByRole('button', { name: 'Immerse', exact: true }).click();
-  await expect(rainbow).toBeHidden();
   expect(await page.locator('body').evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
   await page.keyboard.press('Escape');
-  await expect(rainbow).toBeVisible();
   await expect(root).not.toHaveClass(/psychedelic/);
 });
 

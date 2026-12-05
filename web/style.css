@@ -1,61 +1,19 @@
-@font-face {
-  font-family: Space Grotesk;
-  src: url(./assets/space-grotesk.woff2) format('woff2');
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-}
-:root {
-  color-scheme: dark;
-  --bg: #171717;
+:root,
+body {
+  --bg: var(--surface);
   --panel: var(--bg);
-  --raised: #222220;
-  --text: #eeeeea;
-  --muted: #a5a5a0;
-  --rule: #363634;
-  --green: #00ff00;
-  --selected: #172b15;
-  --selected-rule: #3b6434;
-  --accent: #00ff00;
-  --active-text: #171717;
+  --raised: var(--hover);
+  --rule: var(--line);
+  --green: var(--accent);
+  --selected: var(--accent-soft);
+  --selected-rule: var(--accent-border);
   --target: 44px;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
-    color-scheme: light;
-    --bg: #fafaf8;
-    --raised: #f0f0eb;
-    --text: #202020;
-    --muted: #686862;
-    --rule: #deded7;
-    --green: #007500;
-    --selected: #ecf8e8;
-    --selected-rule: #8bbf82;
-  }
-}
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg: #fafaf8;
-  --raised: #f0f0eb;
-  --text: #202020;
-  --muted: #686862;
-  --rule: #deded7;
-  --green: #007500;
-  --selected: #ecf8e8;
-  --selected-rule: #8bbf82;
 }
 * {
   box-sizing: border-box;
 }
-::selection {
-  color: var(--active-text);
-  background: var(--accent);
-}
 html {
-  font:
-    100%/1.45 'Space Grotesk',
-    system-ui,
-    sans-serif;
+  font: 100%/1.45 var(--font-sans);
   background: var(--bg);
   color: var(--text);
 }
@@ -88,10 +46,6 @@ h3 {
   font-size: 1rem;
   font-weight: 650;
 }
-h2,
-h3 {
-  text-transform: capitalize;
-}
 button,
 input,
 select {
@@ -120,7 +74,7 @@ button,
   gap: 0.45rem;
   text-decoration: none;
 }
-button:hover:not(:disabled),
+button:hover:not(:disabled):not([data-theme-choice]),
 .button:hover {
   background: var(--raised);
   border-color: var(--muted);
@@ -129,10 +83,6 @@ button:disabled,
 .button[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
-}
-:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 3px;
 }
 [hidden] {
   display: none !important;
@@ -160,7 +110,6 @@ i svg {
 }
 .brand,
 .toolbar,
-.themes,
 .stage-top,
 .transport,
 .actions,
@@ -189,24 +138,7 @@ i svg {
   gap: 0.5rem;
   flex-wrap: wrap;
 }
-.themes {
-  border: 1px solid var(--rule);
-  margin-right: 0.4rem;
-  background: var(--panel);
-}
-.themes button {
-  border: 0;
-  background: transparent;
-  padding: 0.32rem;
-  color: var(--muted);
-}
-.themes button[aria-pressed='true'] {
-  color: var(--green);
-  background: var(--selected);
-  box-shadow: inset 0 -2px var(--green);
-}
-.primary,
-.action-main {
+.primary {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -214,15 +146,15 @@ i svg {
   font-size: 0.875rem;
 }
 button.primary {
-  background: var(--accent);
-  color: var(--active-text);
-  border-color: #007500;
+  background: var(--brand-green);
+  color: var(--dark-surface);
+  border-color: var(--light-accent);
   font-weight: 700;
 }
 button.primary:hover:not(:disabled) {
-  background: var(--active-text);
-  color: var(--accent);
-  border-color: var(--accent);
+  background: var(--dark-surface);
+  color: var(--brand-green);
+  border-color: var(--brand-green);
 }
 .record.active {
   color: var(--green);
@@ -246,7 +178,7 @@ button.primary:hover:not(:disabled) {
   overflow: hidden;
   min-height: 200px;
   background: #060708;
-  color: #fff;
+  color: var(--dark-text);
 }
 #canvas {
   display: block;
@@ -284,8 +216,7 @@ button.primary:hover:not(:disabled) {
 .eyebrow {
   font-size: 0.75rem;
   font-weight: 650;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 .readout {
   display: flex;
@@ -296,12 +227,12 @@ button.primary:hover:not(:disabled) {
   content: '';
   width: 7px;
   height: 7px;
-  border-radius: 50%;
-  background: #eee;
-  box-shadow: 0 0 0 1px #0005;
+  border-radius: 50%; /* round by nature */
+  background: var(--dark-text);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 33%);
 }
 .readout.active::before {
-  background: #00ff00;
+  background: var(--brand-green);
 }
 .stage-top {
   position: absolute;
@@ -314,8 +245,8 @@ button.primary:hover:not(:disabled) {
 .stage-monitor,
 .transport {
   background: rgb(23 23 23 / 90%);
-  color: #eeeeea;
-  border: 1px solid #ffffff34;
+  color: var(--dark-text);
+  border: 1px solid rgb(255 255 255 / 20%);
   backdrop-filter: blur(8px);
 }
 #fps {
@@ -343,15 +274,15 @@ button.primary:hover:not(:disabled) {
 }
 .transport button,
 .glass {
-  background: #171717;
-  color: #eeeeea;
-  border-color: #555;
+  background: var(--dark-surface);
+  color: var(--dark-text);
+  border-color: var(--dark-edge);
   flex: none;
   padding: 0.28rem;
 }
 .transport button:hover:not(:disabled) {
-  background: #222220;
-  border-color: #a5a5a0;
+  background: var(--dark-hover);
+  border-color: var(--dark-muted);
 }
 .transport .track {
   min-width: 0;
@@ -373,7 +304,7 @@ button.primary:hover:not(:disabled) {
   place-content: center;
   pointer-events: none;
   text-align: center;
-  background: #171717;
+  background: var(--dark-surface);
   padding: 2rem;
 }
 .patterns,
@@ -451,7 +382,7 @@ button.primary:hover:not(:disabled) {
   width: 7px;
   height: 7px;
   flex: none;
-  border-radius: 50%;
+  border-radius: 50%; /* round by nature */
   background: var(--green);
 }
 .panel {
@@ -679,7 +610,7 @@ input[type='password'] {
   background: var(--bg);
   color: var(--text);
   font-size: 0.88rem;
-  box-shadow: 0 4px 20px #0004;
+  box-shadow: 0 4px 20px rgb(0 0 0 / 27%);
 }
 dialog {
   background: var(--panel);
@@ -696,7 +627,7 @@ dialog h2 {
   margin-bottom: 0.8rem;
 }
 dialog::backdrop {
-  background: #0009;
+  background: rgb(0 0 0 / 60%);
 }
 #dialog-actions {
   display: flex;
@@ -745,7 +676,7 @@ body.immersive #visual {
 @media (max-width: 760px) {
   .topbar {
     min-height: 54px;
-    padding: 0.45rem 0.65rem;
+    padding: 0.45rem 1rem;
     gap: 0.3rem;
   }
   .brand {
@@ -765,9 +696,6 @@ body.immersive #visual {
   .toolbar {
     gap: 0.27rem;
   }
-  .themes {
-    margin-right: 0.2rem;
-  }
   .tool {
     padding: 0.38rem;
   }
@@ -786,7 +714,7 @@ body.immersive #visual {
     flex: auto;
   }
   .patterns {
-    padding: 0.4rem 0.6rem 0.6rem;
+    padding: 0.4rem 1rem 0.6rem;
   }
   .strip-head {
     margin: 0;
@@ -845,11 +773,10 @@ body.immersive #visual {
   .toolbar {
     display: contents;
   }
-  .themes {
+  [data-theme-picker] {
     grid-column: 1 / -1;
     grid-row: 1;
     justify-self: end;
-    margin: 0;
   }
   .tool {
     flex-wrap: wrap;
@@ -866,12 +793,14 @@ body.immersive #visual {
     align-items: stretch;
   }
   .scene .preview {
-    width: 28%;
+    width: 22%;
     height: auto;
     flex: none;
   }
   .scene .name {
     flex: 1;
+    font-size: 0.82rem;
+    padding: 0.3rem 0.35rem;
   }
 }
 @media (max-height: 540px) and (min-aspect-ratio: 3/2) {
@@ -961,7 +890,7 @@ body.immersive #visual {
   width: 13px;
   height: 13px;
   border: 1px solid currentColor;
-  border-radius: 50%;
+  border-radius: 50%; /* round by nature */
   font: 600 10px/1 system-ui;
 }
 
@@ -978,12 +907,12 @@ button.stage-monitor {
   display: block;
   text-align: left;
   line-height: 1.4;
-  color: #eeeeea;
+  color: var(--dark-text);
   background: rgb(23 23 23 / 90%);
-  border-color: #ffffff34;
+  border-color: rgb(255 255 255 / 20%);
 }
 button.stage-monitor:hover:not(:disabled) {
-  background: #222220;
+  background: var(--dark-hover);
 }
 @media (max-width: 760px) {
   body.panel-closed .stage {
@@ -1029,4 +958,17 @@ body.immersive #stage {
 body.immersive #canvas {
   cursor: none;
   outline: none;
+}
+[data-konami-status] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html.psychedelic body.immersive::before {
+  content: none;
 }

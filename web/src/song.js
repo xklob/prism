@@ -187,12 +187,12 @@ export class SongAssist {
     if (row)
       this.trackTitle = [row.artists?.map((a) => a.name).join(', '), row.trackTitle]
         .filter(Boolean)
-        .join(' · ');
+        .join(' // ');
     this.hint(bpm >= 30 && bpm <= 300 ? { bpm, key: row.id } : null);
     this.message = row
       ? bpm
-        ? Math.round(bpm) + ' catalog BPM · ReccoBeats'
-        : 'Matched track · no catalog tempo'
+        ? Math.round(bpm) + ' catalog BPM // ReccoBeats'
+        : 'Matched track // no catalog tempo'
       : 'No unambiguous catalog match.';
   }
   search(query) {
@@ -237,7 +237,7 @@ export class SongAssist {
         throw new Error('AudD could not identify this clip. Check the key and credits.');
       this.hint(null);
       const song = result.result;
-      this.trackTitle = song ? song.artist + ' · ' + song.title : '';
+      this.trackTitle = song ? song.artist + ' // ' + song.title : '';
       if (!song) {
         this.message = 'No AudD match.';
         return;

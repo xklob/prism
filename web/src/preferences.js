@@ -48,7 +48,6 @@ export class Preferences {
       quick: {},
       looks: [],
       seconds: 1.5,
-      theme: 'system',
       source: 'microphone',
       sensitivity: 1.4,
       syncOffsetMs: 0,
@@ -67,7 +66,6 @@ export class Preferences {
     };
     const d = this.data;
     if (!catalog.scenes.some((s) => s.id === d.scene)) d.scene = catalog.scenes[0].id;
-    if (!['system', 'light', 'dark'].includes(d.theme)) d.theme = 'system';
     for (const k of ['patterns', 'effects', 'quick']) if (!d[k] || typeof d[k] !== 'object') d[k] = {};
     d.looks = Array.isArray(d.looks)
       ? d.looks

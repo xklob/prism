@@ -1,0 +1,112 @@
+/* klob // Standard Design kit 2.0.0. Keep the fonts directory next to this file. */
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./fonts/space-grotesk-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --brand-green: #00ff00;
+  --light-surface: #fafaf8;
+  --light-text: #202020;
+  --light-muted: #686862;
+  --light-line: #deded7;
+  --light-edge: #8a8a84;
+  --light-hover: #f0f0eb;
+  --light-accent: #007500;
+  --light-accent-soft: #ecf8e8;
+  --light-accent-border: #8bbf82;
+  --light-error: #b42318;
+  --light-error-soft: #fbeceb;
+  --light-warning: #9a5b00;
+  --light-warning-soft: #fbf2dd;
+  --dark-surface: #171717;
+  --dark-text: #eeeeea;
+  --dark-muted: #a5a5a0;
+  --dark-line: #363634;
+  --dark-edge: #6c6c68;
+  --dark-hover: #222220;
+  --dark-accent: var(--brand-green);
+  --dark-accent-soft: #172b15;
+  --dark-accent-border: #3b6434;
+  --dark-error: #ff6b6b;
+  --dark-error-soft: #2e1614;
+  --dark-warning: #f0b429;
+  --dark-warning-soft: #2b220c;
+  font-family: var(--font-sans);
+}
+
+/* Dark is the default when the system states no preference. */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --surface: var(--dark-surface);
+  --text: var(--dark-text);
+  --muted: var(--dark-muted);
+  --line: var(--dark-line);
+  --edge: var(--dark-edge);
+  --hover: var(--dark-hover);
+  --accent: var(--dark-accent);
+  --accent-soft: var(--dark-accent-soft);
+  --accent-border: var(--dark-accent-border);
+  --error: var(--dark-error);
+  --error-soft: var(--dark-error-soft);
+  --warning: var(--dark-warning);
+  --warning-soft: var(--dark-warning-soft);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not([data-theme="light"]) {
+    color-scheme: light;
+    --surface: var(--light-surface);
+    --text: var(--light-text);
+    --muted: var(--light-muted);
+    --line: var(--light-line);
+    --edge: var(--light-edge);
+    --hover: var(--light-hover);
+    --accent: var(--light-accent);
+    --accent-soft: var(--light-accent-soft);
+    --accent-border: var(--light-accent-border);
+    --error: var(--light-error);
+    --error-soft: var(--light-error-soft);
+    --warning: var(--light-warning);
+    --warning-soft: var(--light-warning-soft);
+  }
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --surface: var(--light-surface);
+  --text: var(--light-text);
+  --muted: var(--light-muted);
+  --line: var(--light-line);
+  --edge: var(--light-edge);
+  --hover: var(--light-hover);
+  --accent: var(--light-accent);
+  --accent-soft: var(--light-accent-soft);
+  --accent-border: var(--light-accent-border);
+  --error: var(--light-error);
+  --error-soft: var(--light-error-soft);
+  --warning: var(--light-warning);
+  --warning-soft: var(--light-warning-soft);
+}
+
+body { background: var(--surface); color: var(--text); }
+button, input, select, textarea { font-family: inherit; }
+::selection { background: var(--brand-green); color: var(--dark-surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Headings are written in Heading Case in the source. The kit does not change case.
+   Mark an app name with data-name so it stays lowercase inside an uppercase action. */
+[data-name] { text-transform: none; }
+
+/* Theme picker. theme.js fills an empty [data-theme-picker] with System, Light and Dark. */
+.sd-theme-picker { display: inline-flex; gap: 0; }
+.sd-theme-picker button { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.sd-theme-picker button + button { margin-left: -1px; }
+.sd-theme-picker button:hover { background: var(--hover); color: var(--text); }
+.sd-theme-picker button[aria-pressed="true"] { position: relative; z-index: 1; border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.sd-theme-picker svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }

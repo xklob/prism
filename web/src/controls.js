@@ -260,7 +260,7 @@ function tune({ prefs, ui }) {
     body +
     '</div>' +
     group(
-      'Pattern look',
+      'Pattern Look',
       actions(
         btn('shuffle', 'Shuffle'),
         btn('save-quick', 'Save'),
@@ -273,7 +273,7 @@ function tune({ prefs, ui }) {
 function audioPanel({ prefs, audio, recorder, crowd }) {
   if (crowd.connected && !crowd.source)
     return (
-      title('Show audio') +
+      title('Show Audio') +
       '<p class="info">Following timing from the Windows controller. An audio-input invitation enables sending timing from this device.</p>'
     );
   const d = prefs.data,
@@ -319,7 +319,7 @@ function audioPanel({ prefs, audio, recorder, crowd }) {
         '" aria-label="Analysis progress"></progress>'
       : '');
   return (
-    title('Audio input') +
+    title('Audio Input') +
     check('pattern.audioEnabled', 'React to audio', s.audioEnabled) +
     select(
       'source',
@@ -336,7 +336,7 @@ function audioPanel({ prefs, audio, recorder, crowd }) {
     status +
     (file
       ? group(
-          'Local track',
+          'Local Track',
           '<p class="info">' +
             esc(
               audio.lastFile?.name || 'Choose a track to analyze its beat grid and waveform on this device.'
@@ -345,7 +345,7 @@ function audioPanel({ prefs, audio, recorder, crowd }) {
             (audio.track
               ? '<p class="metric">' +
                 clock(audio.duration) +
-                ' · ' +
+                ' // ' +
                 (audio.track.bpm ? Math.round(audio.track.bpm) + ' BPM' : 'Tempo unresolved') +
                 '</p>'
               : '') +
@@ -354,7 +354,7 @@ function audioPanel({ prefs, audio, recorder, crowd }) {
             check('waveform', 'Track waveform', d.waveform ?? matchMedia('(min-width:761px)').matches)
         )
       : group(
-          'Live timing',
+          'Live Timing',
           select('beatsPerBar', 'Meter', d.beatsPerBar, meter) +
             select('phraseBars', 'Phrase length', d.phraseBars, phrase) +
             actions(
@@ -371,7 +371,7 @@ function audioPanel({ prefs, audio, recorder, crowd }) {
             )
         )) +
     group(
-      'Input monitor',
+      'Input Monitor',
       '<div id="audio-meter" class="metric">Listening for input</div><meter class="meter" id="level" min="0" max="1" value="0" aria-label="Input level"></meter>' +
         slider('sensitivity', 'Input gain', s.sensitivity, 0.4, 4, 0.1, prefs.catalog) +
         slider('syncOffsetMs', 'Sync offset', s.syncOffsetMs, -250, 250, 5, prefs.catalog)
@@ -381,20 +381,20 @@ function audioPanel({ prefs, audio, recorder, crowd }) {
 function looks({ prefs, ui }) {
   const d = prefs.data;
   return (
-    title('Look library') +
+    title('Look Library') +
     '<div class="group"><label for="look-name">Save this look</label><input id="look-name" type="text" placeholder="Look name" maxlength="48" autocomplete="off">' +
     actions(btn('save-look', 'Save look', 'class="action-main"')) +
     '</div>' +
     slider('seconds', 'Transition seconds', d.seconds, 0, 8, 0.1, prefs.catalog) +
     (ui.queued
       ? group(
-          'Queued look',
+          'Queued Look',
           '<span id="cue-message"></span>' +
             actions(btn('apply-queued', 'Apply now'), btn('cancel-cue', 'Cancel'))
         )
       : '') +
     group(
-      'Saved looks · ' + d.looks.length + '/32',
+      'Saved Looks <span aria-hidden="true">//</span> ' + d.looks.length + '/32',
       d.looks.length
         ? [...d.looks]
             .sort((a, b) => Number(b.favorite) - Number(a.favorite))
@@ -448,14 +448,9 @@ function settings({ prefs, ui, recorder, crowd, audio, song }) {
         ? actions(btn('cancel-display', 'Cancel'), btn('apply-display', 'Apply', 'class="action-main"'))
         : '') +
       '</div>' +
-      actions(
-        '<button type="button" id="rainbow-effect" data-konami-toggle aria-pressed="' +
-          document.documentElement.classList.contains('psychedelic') +
-          '">Rainbow effect</button>'
-      ) +
       '<p id="render-stats" class="info"></p>' +
       group(
-        'Offline app',
+        'Offline App',
         '<p class="info" id="offline-state"></p>' +
           actions(btn('install', 'Install prism', ui.install ? '' : 'hidden'))
       ) +
@@ -493,7 +488,7 @@ function settings({ prefs, ui, recorder, crowd, audio, song }) {
       ]);
   if (view === 'Diagnostics')
     body =
-      '<div id="diagnostic-readout" class="metric"></div><canvas id="diag-plot" aria-label="Beat and downbeat predictions, tracked beats and timing confidence"></canvas><p class="info">Beat · downbeat · beat/bar/phrase confidence</p>' +
+      '<div id="diagnostic-readout" class="metric"></div><canvas id="diag-plot" aria-label="Beat and downbeat predictions, tracked beats and timing confidence"></canvas><p class="info">Beat <span aria-hidden="true">//</span> downbeat <span aria-hidden="true">//</span> beat/bar/phrase confidence</p>' +
       select('diagWindow', 'History window', ui.diagWindow, [
         [8, '8 seconds'],
         [16, '16 seconds'],
@@ -511,7 +506,7 @@ function settings({ prefs, ui, recorder, crowd, audio, song }) {
         ? '<label for="song-title">Title or Spotify link</label><input id="song-title" type="text" maxlength="240"><label for="song-artist">Artist</label><input id="song-artist" type="text" maxlength="160">' +
           actions(btn('lookup', 'Look up track', 'class="action-main"')) +
           group(
-            'Audio identification',
+            'Audio Identification',
             '<p class="info">Enabling identification sends 8–10 seconds of live audio to AudD periodically using your account. The token lasts for this tab. Up to 40 requests per hour.</p>' +
               (song.identify
                 ? actions(
@@ -540,7 +535,7 @@ function settings({ prefs, ui, recorder, crowd, audio, song }) {
             : '')
         : '');
   return (
-    title('App settings') +
+    title('App Settings') +
     segments('settings', view, ['Display', 'Effects', 'Diagnostics', 'Song', 'Crowd']) +
     '<div class="group">' +
     body +

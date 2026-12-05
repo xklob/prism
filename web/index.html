@@ -13,30 +13,24 @@
     <link rel="icon" href="./assets/icon.svg" sizes="any" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./style.css" />
+    <script src="./assets/theme-init.js"></script>
+    <script defer src="./assets/theme.js"></script>
+    <link rel="stylesheet" href="./assets/standard.css" />
     <link rel="stylesheet" href="./assets/konami.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./assets/konami.js"></script>
     <title>prism</title>
   </head>
   <body>
     <header class="topbar">
-      <div class="brand">
+      <div class="brand" data-konami-taps>
         <img src="./assets/icon.svg" width="32" height="32" data-konami-ink alt="" />
-        <h1>prism</h1>
+        <h1 data-name>prism</h1>
         <span class="slash" aria-hidden="true">//</span><span class="product">visualizer</span>
       </div>
       <span data-konami-status role="status"></span>
       <div class="toolbar">
-        <div class="themes" role="group" aria-label="Theme">
-          <button data-theme-choice="system" aria-label="System theme" title="System theme">
-            <i data-icon="monitor"></i>
-          </button>
-          <button data-theme-choice="light" aria-label="Light theme" title="Light theme">
-            <i data-icon="sun"></i>
-          </button>
-          <button data-theme-choice="dark" aria-label="Dark theme" title="Dark theme">
-            <i data-icon="moon"></i>
-          </button>
-        </div>
+        <div data-theme-picker></div>
         <button id="pause" class="tool" title="Pause visuals" aria-label="Pause visuals">
           <i data-icon="pause"></i><span>Pause</span>
         </button>
@@ -121,7 +115,6 @@
       </form>
     </dialog>
     <noscript>Enable JavaScript to run prism.</noscript>
-    <script type="module" src="./src/konami.js"></script>
     <script type="module" src="./src/app.js"></script>
   </body>
 </html>

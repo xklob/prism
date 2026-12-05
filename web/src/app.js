@@ -132,17 +132,15 @@ let renderSettings,
 function syncSettings() {
   renderSettings = { ...prefs.settings, paused: ui.paused };
 }
-function applyTheme() {
-  document.documentElement.dataset.theme = prefs.data.theme;
+function syncThemeColor() {
+  const mode = document.documentElement.dataset.theme;
   const light =
-    prefs.data.theme === 'light' ||
-    (prefs.data.theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+    mode === 'light' || (!mode && matchMedia('(prefers-color-scheme: light)').matches);
   document.querySelector('meta[name=theme-color]').content = light ? '#fafaf8' : '#171717';
-  document
-    .querySelectorAll('[data-theme-choice]')
-    .forEach((b) => b.setAttribute('aria-pressed', b.dataset.themeChoice === prefs.data.theme));
 }
-matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
+document.documentElement.addEventListener('klob-theme', syncThemeColor);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncThemeColor);
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', syncThemeColor);
 function refreshScenes() {
   $('scenes').innerHTML = catalog.scenes
     .map(
@@ -244,18 +242,18 @@ function refreshReadouts() {
           : 'Sound received';
   const meter = r?.beatsPerBar || 4;
   const beat = hasTiming ? ((((Math.floor(r.position) - r.barOffset) % meter) + meter) % meter) + 1 : null;
-  const timing = hasTiming ? Math.round(r.bpm) + ' BPM · Beat ' + beat + '/' + meter : 'Tempo unresolved';
+  const timing = hasTiming ? Math.round(r.bpm) + ' BPM // Beat ' + beat + '/' + meter : 'Tempo unresolved';
   const confidence = r
     ? 'Beat ' +
       Math.round(r.confidence * 100) +
-      '% · Bar ' +
+      '% // Bar ' +
       Math.round(r.barConfidence * 100) +
-      '% · Phrase ' +
+      '% // Phrase ' +
       Math.round(p.confidence * 100) +
       '%'
     : '';
   if ($('audio-meter'))
-    $('audio-meter').textContent = [levelStatus, timing, confidence].filter(Boolean).join(' · ');
+    $('audio-meter').textContent = [levelStatus, timing, confidence].filter(Boolean).join(' // ');
   if ($('offline-state')) $('offline-state').textContent = ui.offline;
   if ($('level')) $('level').value = Math.min(1, Math.sqrt(f?.rms || 0));
   if ($('progress')) $('progress').value = audio.progress;
@@ -266,9 +264,9 @@ function refreshReadouts() {
       stats.width +
       ' × ' +
       stats.height +
-      ' · ' +
+      ' // ' +
       Math.round(stats.scale * 100) +
-      '% render scale · ' +
+      '% render scale // ' +
       stats.targetFps +
       ' FPS target';
   const crowdStatus = crowd.status;
@@ -283,9 +281,9 @@ function refreshReadouts() {
       crowdStatus.connected
         ? 'Beat ' +
           Math.round(crowdStatus.beatConfidence * 100) +
-          '% · Bar ' +
+          '% // Bar ' +
           Math.round(crowdStatus.barConfidence * 100) +
-          '% · Phrase ' +
+          '% // Phrase ' +
           Math.round(crowdStatus.phraseConfidence * 100) +
           '%'
         : '',
@@ -293,7 +291,7 @@ function refreshReadouts() {
       crowdStatus.connected ? 'Missed ' + crowdStatus.missed : '',
     ]
       .filter(Boolean)
-      .join(' · ');
+      .join(' // ');
   const mode = crowd.connected
     ? 'Crowd show'
     : renderSettings.audioEnabled && audio.active
@@ -312,10 +310,10 @@ function refreshReadouts() {
     $('monitor').textContent = ui.monitorClosed
       ? 'Timing'
       : crowd.connected
-        ? crowdStatus.phase + ' · ' + (crowdStatus.bpm || '…') + ' BPM'
+        ? crowdStatus.phase + ' // ' + (crowdStatus.bpm || '…') + ' BPM'
         : [
             song.trackTitle,
-            levelStatus + ' · ' + timing,
+            levelStatus + ' // ' + timing,
             confidence,
             p?.bar ? 'Phrase bar ' + p.bar + '/' + p.bars : '',
           ]
@@ -323,11 +321,11 @@ function refreshReadouts() {
             .join('\n');
   }
   if ($('song-status'))
-    $('song-status').textContent = [song.trackTitle, song.message].filter(Boolean).join(' · ');
+    $('song-status').textContent = [song.trackTitle, song.message].filter(Boolean).join(' // ');
   if ($('cue-message'))
     $('cue-message').textContent =
       (prefs.data.looks.find((l) => l.id === ui.queued)?.name || '') +
-      ' · ' +
+      ' // ' +
       (f?.cueMessage || 'Waiting for a stable phrase grid');
   if (!$('transport').hidden)
     $('track-time').textContent = clock(audio.position) + ' / ' + clock(audio.duration);
@@ -345,7 +343,7 @@ function refreshReadouts() {
           sample.status,
         ]
           .filter(Boolean)
-          .join(' · ')
+          .join(' // ')
       : 'Waiting for timing samples';
     diag.draw($('diag-plot'), ui.diagWindow);
   }
@@ -516,7 +514,7 @@ function record() {
     recorder.start(canvas, audio.active ? audio.recordBus?.stream : null, renderer.stats.targetFps || 60);
     audio.locked = true;
     notice(
-      'Recording ' + (audio.active ? sourceNames[audio.source] : 'silent video') + ' · ' + recorder.size
+      'Recording ' + (audio.active ? sourceNames[audio.source] : 'silent video') + ' // ' + recorder.size
     );
     refreshPanel();
   } catch (error) {
@@ -581,7 +579,7 @@ async function action(name, el) {
       prefs.updateLook(look.id, { favorite: !look.favorite });
       break;
     case 'rename':
-      dialog('Rename look', '', look.name, (value) => {
+      dialog('Rename Look', '', look.name, (value) => {
         if (value) {
           prefs.updateLook(look.id, { name: value });
           refreshPanel();
@@ -749,11 +747,6 @@ document.addEventListener('click', (e) => {
       refreshPanel();
       return;
     }
-    if (b.dataset.themeChoice) {
-      prefs.set('theme', b.dataset.themeChoice);
-      applyTheme();
-      return;
-    }
     if (b.dataset.scene) {
       setScene(Number(b.dataset.scene));
       return;
@@ -906,7 +899,7 @@ window.addEventListener('pagehide', () => {
 });
 window.addEventListener('resize', refreshToolbar);
 syncSettings();
-applyTheme();
+syncThemeColor();
 refreshScenes();
 refreshPanel();
 requestAnimationFrame(draw);
